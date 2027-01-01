@@ -1,0 +1,362 @@
+* Delete the Funda quiz.
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Remove the last one.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+
+* Delete the Funda quiz. Undo that.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Delete the Funda quiz. Ethics exam Friday. Bring back the Funda quiz.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+- Exam | Ethics | Exam | Fri Jan 8
+
+* Delete the quiz.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+?? Which quiz? The one on Monday or the one on Tuesday?
+
+* Delete the quiz. The Pcom one.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Delete the quiz. The one on Tuesday.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Delete the quiz. Both.
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Delete the quiz. Pathfit quiz on Friday.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+- Quiz | Pathfit | Test | Fri Jan 8
+
+#* Delete the chemistry quiz.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+! Nothing here fits the chemistry quiz
+
+* Change the reflection paper to January 18.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Mon Jan 18
+
+* Change Tuesday to Wednesday.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Wed Jan 6
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Change Tuesday to Wednesday. Undo that.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Change Tuesday to Wednesday. Undo the Pcom quiz.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Change the reflection paper to a reaction paper.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reaction paper | Ethics | Assignment | Thu Jan 14
+
+* Rename the reflection paper to reaction paper.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reaction paper | Ethics | Assignment | Thu Jan 14
+
+* Make the Pcom quiz high priority and move it to Friday at 8.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Fri Jan 8 | 8:00 AM | High
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Add to the Funda quiz: bring a ruler.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4 | bring a ruler
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Add to the Funda quiz: bring a ruler. Undo the Funda quiz.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Undo the Funda quiz.
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Delete everything. Undo that.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Start over. Ethics exam on Friday.
+- Exam | Ethics | Exam | Fri Jan 8
+
+* For the retdem on Friday we need to remove nail polish.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+- Retdem | Ethics | Retdem | Fri Jan 8 | remove nail polish
+
+* That's all, add them.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+.
++
+
+* Save it.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
++
+
+#* Delete the Funda quiz and the Pcom quiz.
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Can you please delete the Funda quiz, and we have an Ethics exam on Friday.
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+- Exam | Ethics | Exam | Fri Jan 8
+
+* No wait, I want to change the Funda quiz to Wednesday.
+- Quiz | Fundamentals of Nursing | Test | Wed Jan 6
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Scratch that. Never mind.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+
+* Move the Funda quiz to January 12 at 8. It's for Pathfit.
+- Quiz | Pathfit | Test | Tue Jan 12 | 8:00 AM
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Make it high priority.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14 | High
+
+* Take it out.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+
+* Change the Funda quiz to an exam.
+- Exam | Fundamentals of Nursing | Exam | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Delete the Funda quiz. Pathfit quiz on Friday.
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+- Quiz | Pathfit | Test | Fri Jan 8
+
+Funda quiz on Monday, cruise about vitamin signs. Change cruise about vitamin signs to coverage about vital signs.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4 | coverage: vital signs
+~ cruise about > coverage about
+~ vitamin signs > vital signs
+
+Funda quiz on Monday, cruise about vital signs. I said coverage, not cruise.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4 | coverage: vital signs
+~ cruise about > coverage about
+
+Funda quiz on Monday, cruise about vitamin signs. Change cruise about vitamin signs to coverage about vital signs. Move it to Friday.
+- Quiz | Fundamentals of Nursing | Test | Fri Jan 8 | coverage: vital signs
+~ cruise about > coverage about
+~ vitamin signs > vital signs
+
+* Delete the quiz. Never mind.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Change it to a Pathfit report on Friday.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Report | Pathfit | Reporting | Fri Jan 8
+
+* Change the Funda quiz to a long quiz about vital signs.
+- Long quiz | Fundamentals of Nursing | Test | Mon Jan 4 | coverage: vital signs
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Add to the Pcom quiz: bring a ruler, and we have an Ethics exam on Friday.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5 | bring a ruler
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+- Exam | Ethics | Exam | Fri Jan 8
+
+* Change the Funda quiz to Wednesday. Change the Funda quiz to Friday. Undo the Funda quiz. Undo the Funda quiz.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* We need to delete the old files for Pathfit by Friday.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+- Delete the old files | Pathfit | Fri Jan 8
+
+* Delete everything. Start over. Undo that. Undo that.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Don't delete the Funda quiz.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+Okay, so for Ethics, there's a reflection paper due on January 14th, then a Funda quiz on Wednesday at 8 a.m. The coverage is vital signs for Health Assessment RLE. We have a retdem on January 12th. I need to bring a stethoscope into penlight, Pathfit, group reporting on January 15th. Change the reflection paper to January 18th. Delete the group reporting. Undo that. That's all.
+- Reflection paper | Ethics | Assignment | Mon Jan 18
+- Quiz | Fundamentals of Nursing | Test | Wed Jan 6 | 8:00 AM | coverage: vital signs
+- Retdem | Health Assessment RLE | Retdem | Tue Jan 12 | bring stethoscope and penlight
+- Group reporting | Pathfit | Reporting | Fri Jan 15
+.
+
+* Change the Funda quiz to Wednesday and the Pcom quiz to Thursday.
+- Quiz | Fundamentals of Nursing | Test | Wed Jan 6
+- Quiz | Purposive Communication | Test | Thu Jan 7
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Move the Funda quiz to Wednesday and the Pcom quiz to Thursday.
+- Quiz | Fundamentals of Nursing | Test | Wed Jan 6
+- Quiz | Purposive Communication | Test | Thu Jan 7
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Move the Funda quiz to Wednesday and the Pcom quiz to Thursday. Undo that.
+- Quiz | Fundamentals of Nursing | Test | Wed Jan 6
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* The Pcom quiz got moved to Friday.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Fri Jan 8
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+On February 29 we have an Ethics quiz.
+- Quiz | Ethics | Test
+
+Ethics quiz on April 31.
+- Quiz | Ethics | Test
+
+* Mark the Funda quiz as in progress.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4 | In Progress
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* The reflection paper is for Pathfit, not Ethics.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Pathfit | Assignment | Thu Jan 14
+
+* The Pcom quiz isn't on Tuesday.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* The Funda quiz isn't on Monday, it's on Friday.
+- Quiz | Fundamentals of Nursing | Test | Fri Jan 8
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Undo everything.
+
+* Undo everything. Undo that.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+Funda quiz on Monday. Pathfit activity on Friday. Remove the dressing.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Activity | Pathfit | Activity | Fri Jan 8
+? Remove the dressing
+
+Funda report on hypertension on Friday. Change hypertension to hypotension.
+- Hypotension | Fundamentals of Nursing | Reporting | Fri Jan 1
+
+Funda quiz on Monday, bring a black pen. Change black pen to blue pen.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4 | bring blue pen
+
+I think the Pcom report is on the 12th or 13th. Yeah, 13th.
+- Report | Purposive Communication | Reporting | Wed Jan 13
+
+Three quizzes on Monday. Funda, Pcom, and Ethics.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Mon Jan 4
+- Quiz | Ethics | Test | Mon Jan 4
+
+I have 3 quizzes next week. Funda on Monday, Pcom. on Tuesday, and Ethics on Friday.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Quiz | Ethics | Test | Fri Jan 8
+
+Health Assessment retdem on Friday, bring a stethoscope. Remove the stethoscope.
+- Retdem | Health Assessment | Retdem | Fri Jan 1
+
+Health Assessment retdem on Friday, bring a stethoscope and gloves. Remove the gloves.
+- Retdem | Health Assessment | Retdem | Fri Jan 1 | bring stethoscope
+
+Health Assessment retdem on Friday, bring a stethoscope. Delete the stethoscope. Undo that.
+- Retdem | Health Assessment | Retdem | Fri Jan 1 | bring stethoscope
+
+* Change that to January 16, and bring rubber shoes.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Sat Jan 16 | bring rubber shoes
+
+* Change the deadline to January 22 and the priority to high.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Fri Jan 22 | High
+
+Ethics quiz on Friday at 8. It's at 9, not 8.
+- Quiz | Ethics | Test | Fri Jan 1 | 9:00 AM
+
+* The Pcom quiz was moved to Thursday and the Funda quiz to Tuesday.
+- Quiz | Fundamentals of Nursing | Test | Tue Jan 5
+- Quiz | Purposive Communication | Test | Thu Jan 7
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+Funda quiz on Monday, the coverage is medical asepsis. Change the coverage to hand hygiene.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4 | coverage: hand hygiene
+
+There is an Ethics quiz on February 29 and a Funda quiz on March 2.
+- Quiz | Ethics | Test
+- Quiz | Fundamentals of Nursing | Test | Tue Mar 2
+
+* Move the Funda quiz to February 30.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+! There is no February 30
+
+* Mark it as done.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14 | Passed
+
+* The Funda quiz was cancelled.
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Move the Funda quiz one week later.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 11
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Thu Jan 14
+
+* Make it two days earlier.
+- Quiz | Fundamentals of Nursing | Test | Mon Jan 4
+- Quiz | Purposive Communication | Test | Tue Jan 5
+- Reflection paper | Ethics | Assignment | Tue Jan 12

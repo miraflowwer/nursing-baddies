@@ -1,0 +1,27 @@
+# Personal tracker exports and converted data, never committed
+reference/
+work.json
+test/work.json
+
+# Build output and the downloaded document converter
+*.app
+*.dSYM
+*.zip
+Engine/
+
+# Internal working notes
+docs/PLAN.md
+docs/OPTIMIZATION_PLAN.md
+.impeccable/
+
+# macOS and Xcode
+.DS_Store
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcresult
+xcuserdata/
+
+# Local tool settings
+.claude/

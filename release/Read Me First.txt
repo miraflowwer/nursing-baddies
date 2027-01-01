@@ -1,0 +1,28 @@
+Nursing Baddies 1.0
+
+What you need
+An Apple Silicon Mac (M1 or newer) running macOS 26 or later.
+
+How to install
+Drag Nursing Baddies.app into your Applications folder.
+
+First open
+Because this app is not from the App Store, double-click Nursing Baddies once. macOS will say it could not verify the app. Click Done, then open System Settings > Privacy & Security, scroll down, and click Open Anyway. You only need to do this once.
+
+Works offline
+Deadlines, backups, and viewing Office files all work offline.
+
+Optional switches
+In the Nursing Baddies menu (next to the Apple menu), you can turn on:
+- Daily Reminder: picks one time between 6:00 AM and 10:00 PM for a short summary of what is due or late. Off by default.
+- Open at Login: starts Nursing Baddies quietly in the menu bar when you turn on your Mac. Off by default.
+
+Closing the window leaves Nursing Baddies running in the menu bar so you can check today at any time.
+
+Voice input
+The first time you click the microphone, macOS downloads its on-device speech model once. That step needs internet. After that, everything you say stays on your Mac.
+
+Backups
+Your work is saved automatically on this Mac. To keep a copy somewhere safe, choose File > Back Up... and save the zip file. Use File > Restore... to bring it back.
+
+Document viewer credits are inside the app (Credits.html).
