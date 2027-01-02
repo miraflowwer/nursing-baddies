@@ -22,6 +22,7 @@ import Sparkle
     private(set) var status: String?
     private(set) var safe = false
     private(set) var installing = false
+    var running: Bool { updater != nil }
     var available: Bool { offer != nil }
     var label: String {
         if let seconds = countdown.remaining { return "Update Now · \(seconds)s" }
@@ -29,7 +30,7 @@ import Sparkle
     }
 
     func start(_ store: Store) {
-        guard !Backup.testing, updater == nil else { return }
+        guard !Backup.testing, updater == nil, Release.updates(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) else { return }
         self.store = store
         let engine = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: self, delegate: nil)
         do { try engine.start() }

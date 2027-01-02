@@ -15,9 +15,12 @@ struct UpdateCountdown {
     }
 }
 
+// A build made by hand has number 1. It stays as it is, or the published app would replace the one being worked on.
+enum Release { static func updates(_ build: String?) -> Bool { build.flatMap { Int($0) }.map { $0 > 1 } ?? false } }
+
 extension Store {
     var canRestart: Bool {
         draft.isEmpty && talk == nil && naming == nil && !jotting && dating == nil &&
-        open == nil && viewing == nil && carrying == nil && problem == nil && saving
+        open == nil && blank == nil && viewing == nil && carrying == nil && problem == nil && saving
     }
 }

@@ -46,7 +46,7 @@ struct AppMenus: Commands {
     var body: some Commands {
         CommandGroup(after: .appInfo) {
             Divider()
-            Button("Check for Updates…") { updates.check(manual: true) }.disabled(updates.available || updates.status != nil)
+            Button("Check for Updates…") { updates.check(manual: true) }.disabled(!updates.running || updates.available || updates.status != nil)
             Toggle("Install Updates Automatically", isOn: $updates.automatic)
             Divider()
             Menu("Daily Reminder") {

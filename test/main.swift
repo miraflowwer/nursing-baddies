@@ -72,11 +72,14 @@ expect("automatic updates wait eight safe seconds", !countdown.advance(at: 0, au
 expect("editing resets the countdown", !countdown.advance(at: 8, automatic: true, safe: false) && countdown.remaining == nil && !countdown.advance(at: 9, automatic: true, safe: true))
 expect("manual mode cancels pending restarts", !countdown.advance(at: 18, automatic: false, safe: true) && countdown.remaining == nil)
 expect("enabling again waits the full interval", !countdown.advance(at: 20, automatic: true, safe: true) && countdown.advance(at: 28, automatic: true, safe: true))
+expect("only published builds update themselves", Release.updates("2") && !Release.updates("1") && !Release.updates(nil))
 let guarded = Store(today: t)
 expect("idle planner can restart", guarded.canRestart)
 guarded.draft = "pending"
 expect("unfinished typing prevents restart", !guarded.canRestart)
-guarded.draft = ""; guarded.talk = Talk()
+guarded.draft = ""; guarded.blank = .today
+expect("a new row being written prevents restart", !guarded.canRestart)
+guarded.blank = nil; guarded.talk = Talk()
 expect("recording prevents restart", !guarded.canRestart)
 guarded.talk = nil; guarded.problem = "save failed"
 expect("save errors prevent restart", !guarded.canRestart)
