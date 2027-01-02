@@ -41,13 +41,14 @@ struct TitleBar: NSViewRepresentable {
 
 // The same sheet in the menu bar: the line she writes on or speaks to, the rule under it, today, what can be started early, and what comes after it
 struct Glance: View {
-    @Environment(Store.self) var store; @Environment(\.openWindow) var openWindow; @State private var text = ""
+    @Environment(Store.self) var store; @Environment(\.openWindow) var openWindow; @Bindable private var updates = Updates.shared
+    private var text: String { get { updates.menuDraft } nonmutating set { updates.menuDraft = newValue } }
     static let most = 6, early = 5, next = 3, pen: CGFloat = 22, microphone: CGFloat = 19, width: CGFloat = 400
     var body: some View {
         let all = store.opened, bound = all.filter(store.isBound), early = all.filter(store.isEarly), next = Array(all.filter { !store.isNow($0) && $0.due != nil }.prefix(Glance.next)), new = text.isEmpty ? [] : store.proposed(text)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
-                TextField("Write what is due", text: $text, prompt: Text("Write or say what is due").foregroundStyle(Color.soft)).textFieldStyle(.plain).font(.system(size: Glance.pen)).tracking(Ruler.tracking(Glance.pen)).tint(.caret)
+                TextField("Write what is due", text: $updates.menuDraft, prompt: Text("Write or say what is due").foregroundStyle(Color.soft)).textFieldStyle(.plain).font(.system(size: Glance.pen)).tracking(Ruler.tracking(Glance.pen)).tint(.caret)
                     .onSubmit { if !new.isEmpty { store.add(new); text = "" } }.onChange(of: text) { if text.contains(where: \.isNewline) { text = text.split(whereSeparator: \.isNewline).joined(separator: " ") } }
                 // Her words need the large line, so they are heard there
                 Microphone(size: Glance.microphone) { show(nil); store.beginTalk() }.padding(.trailing, -Microphone.slack(Glance.microphone))
@@ -84,9 +85,13 @@ struct GlanceLine: View {
 
 struct AppMenus: Commands {
     let store: Store; let reminder: DailyReminder; let login: LoginItem; @Environment(\.openWindow) private var openWindow
+    @Bindable var updates = Updates.shared
     var at: Work? { store.chosen }
     var body: some Commands {
         CommandGroup(after: .appInfo) {
+            Divider()
+            Button("Check for Updates…") { updates.check(manual: true) }.disabled(updates.available || updates.status != nil)
+            Toggle("Install Updates Automatically", isOn: $updates.automatic)
             Divider()
             Menu("Daily Reminder") {
                 Toggle("Off", isOn: Binding(get: { reminder.hour == 0 }, set: { if $0 { reminder.choose(0) } }))
@@ -103,7 +108,7 @@ struct AppMenus: Commands {
             let next = Term.after(store.terms.last?.id ?? 11)
             if !store.terms.contains(where: { $0.id == next }) { Button("Start \(Term.name(next))") { if store.page != .home { store.show(.home) }; store.unfold(.next(next)) } }
             Divider()
-            Button("Back Up\u{2026}") { Records.backUp(store) }; Button("Restore\u{2026}") { Records.restore(store) }; Button("Start Again From Your Sheet\u{2026}") { Records.startAgain(store) }
+            Button("Back Up\u{2026}") { Records.backUp(store) }; Button("Restore\u{2026}") { Records.restore(store) }; if !Store.imported.isEmpty { Button("Start Again From Your Sheet\u{2026}") { Records.startAgain(store) } }
         }
         CommandGroup(replacing: .undoRedo) {
             // Words still being written are undone first, then the last change to her work
@@ -410,7 +415,11 @@ struct MenuBarLabel: View {
         if AppDelegate.isLoginEvent(ev) { launchedAsLoginItem = true }
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) { Updates.shared.check() }
+    func applicationDidResignActive(_ notification: Notification) { Updates.shared.pause() }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let store { Updates.shared.start(store) }
         let ev = NSAppleEventManager.shared().currentAppleEvent
         if AppDelegate.isLoginEvent(ev) { launchedAsLoginItem = true }
         #if SHOOT
@@ -506,7 +515,7 @@ struct MenuBarLabel: View {
     var body: some Scene {
         // MenuBarExtra stands first so main stays suppressed until AppDelegate sees whether macOS launched us at login
         MenuBarExtra { Glance().environment(store) } label: { MenuBarLabel(listening: store.talk?.stage == .listening, reminder: reminder, delegate: delegate) }.menuBarExtraStyle(.window)
-        Window("Nursing Baddies", id: "main") { Root().environment(store).allowsWindowActivationEvents(NursingBaddies.shooting ? true : nil).task {
+        Window("Nursing Baddies", id: "main") { Root().environment(store).disabled(Updates.shared.installing).allowsWindowActivationEvents(NursingBaddies.shooting ? true : nil).task {
             wearBow()
             #if SHOOT
             if ProcessInfo.processInfo.environment["NB_SELF_TEST_LOGIN"] == nil { await Shoot(store).run() }

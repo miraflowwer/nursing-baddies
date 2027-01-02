@@ -67,6 +67,20 @@ m.items = [("late", -1), ("due", 0), ("soon", 1), ("far", 9)].map { n, d in var 
 m.items = ["1:30 PM", "", "8:00 AM"].map { x in var w = Work(title: x, subject: ""); w.due = t.adding(5); w.time = x; return w }; expect("a day is in the order of its times", m.opened.map(\.time) == ["8:00 AM", "1:30 PM", ""])
 
 // The sheet keeps its places until the ticking stops
+var countdown = UpdateCountdown()
+expect("automatic updates wait eight safe seconds", !countdown.advance(at: 0, automatic: true, safe: true) && countdown.remaining == 8 && !countdown.advance(at: 7.99, automatic: true, safe: true))
+expect("editing resets the countdown", !countdown.advance(at: 8, automatic: true, safe: false) && countdown.remaining == nil && !countdown.advance(at: 9, automatic: true, safe: true))
+expect("manual mode cancels pending restarts", !countdown.advance(at: 18, automatic: false, safe: true) && countdown.remaining == nil)
+expect("enabling again waits the full interval", !countdown.advance(at: 20, automatic: true, safe: true) && countdown.advance(at: 28, automatic: true, safe: true))
+let guarded = Store(today: t)
+expect("idle planner can restart", guarded.canRestart)
+guarded.draft = "pending"
+expect("unfinished typing prevents restart", !guarded.canRestart)
+guarded.draft = ""; guarded.talk = Talk()
+expect("recording prevents restart", !guarded.canRestart)
+guarded.talk = nil; guarded.problem = "save failed"
+expect("save errors prevent restart", !guarded.canRestart)
+
 let real = Store(today: t); real.items = try Backup.read(URL(fileURLWithPath: "test/work.json")).items; let jan4 = Place.day(day(2027, 1, 4)), jan6 = Place.day(day(2027, 1, 6))
 let wide = Grid(width: 1200, height: 800), least = Grid(width: 820, height: 600), full = Grid(width: 1728, height: 1050); func sheet(_ s: Store, _ g: Grid = wide) -> Plan { s.plan(g, s.typed(s.draft)) }
 let first = sheet(real), hand = real.now[0]; real.tick(hand); expect("nothing moves while she ticks", sheet(real).lines == first.lines); RunLoop.main.run(until: .now + 1.3); expect("then it joins what is done", real.settling.isEmpty && sheet(real).lines[hand.id]!.on == .done); real.undo(); expect("undo returns every place", sheet(real) == first)
@@ -216,3 +230,5 @@ expect("narrow TRUE is a tick, wide stays, ready rows go", cells.contains("<c r=
 checkReference(); checkOrders(); checkList(); checkFront(); checkDays(); checkCalendar(); checkHome(); checkDaily(); checkAccuracy(); checkState(); checkPhonetics(); checkData(); checkSpeech(); checkPlanCache(); checkBuildOffice(); checkNames()
 try? fm.removeItem(at: dir)
 print(bad == 0 ? "\(ran) checks passed" : "\(bad) of \(ran) failed")
+
+if bad != 0 { exit(1) }
