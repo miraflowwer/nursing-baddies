@@ -213,6 +213,6 @@ expect("special characters in a name are plain text", g.addSubject("C++ (Lab) [1
 // The copy of a sheet that is laid out
 let cells = Workbook.clean("<cols><col min=\"2\" max=\"2\" width=\"5.0\"/></cols><sheetData><row r=\"1\"><c r=\"B1\" s=\"1\" t=\"b\"><v>1</v></c><c r=\"C1\" t=\"b\"><v>1</v></c></row><row r=\"2\"><c r=\"C2\"><v>5</v></c></row><row r=\"3\"><c r=\"B3\" t=\"b\"><v>0</v></c></row><row r=\"4\"/></sheetData>")
 expect("narrow TRUE is a tick, wide stays, ready rows go", cells.contains("<c r=\"B1\" s=\"1\" t=\"inlineStr\"><is><t>\u{2611}</t>") && cells.contains("<c r=\"C1\" t=\"b\"><v>1</v>") && cells.contains("r=\"2\"") && !cells.contains("r=\"3\"") && cells.hasSuffix("</sheetData>"))
-checkReference(); checkOrders(); checkList(); checkFront(); checkDays(); checkCalendar(); checkHome(); checkDaily(); checkAccuracy(); checkState(); checkPhonetics(); checkData(); checkSpeech(); checkPlanCache(); checkBuildOffice(); checkNames()
+checkReference(); checkOrders(); checkList(); checkFront(); checkDays(); checkCalendar(); checkHome(); checkWording(); checkDaily(); checkAccuracy(); checkState(); checkPhonetics(); checkData(); checkSpeech(); checkPlanCache(); checkBuildOffice(); checkNames()
 try? fm.removeItem(at: dir)
 print(bad == 0 ? "\(ran) checks passed" : "\(bad) of \(ran) failed")

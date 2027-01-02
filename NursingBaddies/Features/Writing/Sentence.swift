@@ -48,7 +48,7 @@ extension Store {
         if case .day = p { c.due = w.time; c.state = state(w) }
         if p == .undated, w.loose.isEmpty { c.due = "" }
         // Both do not fit the last column of a small window, so the time of a changed one stands beside its type
-        if p == .new, let was = changed(w) { c.state = was.raised; c.kind = [w.type, w.time, w.priority == "Medium" || w.done ? "" : weight(w).lowercased()].filter { !$0.isEmpty }.joined(separator: ", ") }
+        if p == .new, let was = changed(w) { c.state = was.raised; c.kind = [w.type, w.time, w.priority == "Medium" || w.done ? "" : weight(w).lowercased()].filter { !$0.isEmpty }.joined(separator: ", ").raised }
         if p == .new, w.done { c.state = "Done" }
         // Until she has looked at it
         if p != .new, justAdded.contains(w.id) { c.state = c.state.isEmpty ? "New" : "New, \(c.state.prefix(1).lowercased())\(c.state.dropFirst())" }
@@ -67,8 +67,12 @@ extension Store {
     func commands(_ w: Work) -> [Command] { isNew(w.id) ? (w.done ? [.putBack] : []) + [.leave(keeps: erased.contains(w.id))] : (w.done ? [.putBack] : !isNow(w) ? [.start] : isBound(w) ? [] : [.rest]) + [.file, .link, .delete] }
 
     // What the typed words were taken to mean, before they are added
-    func understood(_ w: Work) -> String {
-        [w.course, w.type.lowercased(), w.time, w.priority == "Medium" ? "" : weight(w).lowercased()].filter { !$0.isEmpty }.joined(separator: ", ").raised
+    func understood(_ w: Work) -> String { let all = facts(w).joined(separator: ", "); return w.course.isEmpty ? all.raised : all }
+    private func facts(_ w: Work) -> [String] { [w.course, w.type.lowercased(), w.time, w.priority == "Medium" ? "" : weight(w).lowercased()].filter { !$0.isEmpty } }
+    // The same as one sentence, for the menu bar. Names, RLE, AM and the names of days keep their capitals.
+    func preview(_ w: Work) -> String {
+        let day = dated(w), named = w.due.map { !(0...1).contains(days($0)) } ?? false
+        return ([w.heading] + facts(w) + [named ? day : day.prefix(1).lowercased() + day.dropFirst()]).joined(separator: ", ")
     }
     func spoken(_ w: Work) -> String {
         let old = former(w), goes = isNew(w.id) && erased.contains(w.id)

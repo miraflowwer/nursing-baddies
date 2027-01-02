@@ -28,7 +28,7 @@ extension Store {
         if !away.isEmpty { c.y += 26 }
         for t in taught.reversed() {
             let mine = all.filter { $0.term == t.id }, whole = items.filter { $0.term == t.id }, left = whole.filter { !$0.done }.count
-            let state = whole.isEmpty ? "Nothing written down yet" : left == 0 ? "All \(whole.count) finished" : "\(left) to do"
+            let state = whole.isEmpty ? "Nothing written down yet" : left == 0 ? whole.count == 1 ? "1 finished" : "All \(whole.count) finished" : "\(left) to do"
             guard t.id == shown else {
                 c.fold(Row(id: .semester(t.id), name: Term.partName(t.id), quiet: left == 0, rest: state), []); if t.id > shown { c.y += 26 }
                 continue
