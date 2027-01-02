@@ -39,50 +39,6 @@ struct TitleBar: NSViewRepresentable {
     func updateNSView(_ v: NSView, context: Context) {}
 }
 
-// The same sheet in the menu bar: the line she writes on or speaks to, the rule under it, today, what can be started early, and what comes after it
-struct Glance: View {
-    @Environment(Store.self) var store; @Environment(\.openWindow) var openWindow; @Bindable private var updates = Updates.shared
-    private var text: String { get { updates.menuDraft } nonmutating set { updates.menuDraft = newValue } }
-    static let most = 6, early = 5, next = 3, pen: CGFloat = 22, microphone: CGFloat = 19, width: CGFloat = 400
-    var body: some View {
-        let all = store.opened, bound = all.filter(store.isBound), early = all.filter(store.isEarly), next = Array(all.filter { !store.isNow($0) && $0.due != nil }.prefix(Glance.next)), new = text.isEmpty ? [] : store.proposed(text)
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 0) {
-                TextField("Write what is due", text: $updates.menuDraft, prompt: Text("Write or say what is due").foregroundStyle(Color.soft)).textFieldStyle(.plain).font(.system(size: Glance.pen)).tracking(Ruler.tracking(Glance.pen)).tint(.caret)
-                    .onSubmit { if !new.isEmpty { store.add(new); text = "" } }.onChange(of: text) { if text.contains(where: \.isNewline) { text = text.split(whereSeparator: \.isNewline).joined(separator: " ") } }
-                // Her words need the large line, so they are heard there
-                Microphone(size: Glance.microphone) { show(nil); store.beginTalk() }.padding(.trailing, -Microphone.slack(Glance.microphone))
-            }
-            Rectangle().fill(Color.caret).frame(height: 2).padding(.top, 5)
-            if !new.isEmpty { VStack(alignment: .leading, spacing: 3) { ForEach(Array(new.prefix(Glance.next).enumerated()), id: \.offset) { _, w in Text(store.preview(w)).fixedSize(horizontal: false, vertical: true) } }.font(.system(size: Grid.small)).foregroundStyle(Color.soft).padding(.top, 8) }
-            head("Today", store.today.says("EEEE, MMMM d"))
-            if bound.isEmpty { Text(store.statement).font(.system(size: Grid.folded)).padding(.vertical, 6) }
-            lines(bound, Glance.most)
-            if !early.isEmpty { part("Start early"); lines(early, Glance.early) }
-            if !next.isEmpty { part("After that"); ForEach(next) { GlanceLine(w: $0) { show($0) } } }
-            Button(store.batch.isEmpty ? "Open Nursing Baddies" : "Look over \(store.batch.count == 1 ? "the new deadline" : "the \(store.spelled(store.batch.count)) new deadlines")") { show(nil) }.buttonStyle(Quiet()).font(.system(size: Grid.small)).padding(.top, 16)
-        }.foregroundStyle(Color.ink).padding(20).frame(width: Glance.width, alignment: .leading).background(Color.page)
-    }
-    @ViewBuilder func lines(_ all: [Work], _ most: Int) -> some View {
-        ForEach(all.prefix(most)) { GlanceLine(w: $0) { show($0) } }
-        if all.count > most { Text("and \(store.spelled(all.count - most)) more").font(.system(size: Grid.small)).foregroundStyle(Color.soft).padding(.leading, Grid.hang).padding(.vertical, 5) }
-    }
-    @ViewBuilder func part(_ name: String) -> some View { Rectangle().fill(Color.hair).frame(height: 1).padding(.top, 14); head(name, "") }
-    func head(_ name: String, _ more: String) -> some View {
-        HStack { Text(name); Spacer(); Text(more).foregroundStyle(Color.soft) }.font(.system(size: Grid.small)).padding(.top, 10).padding(.bottom, 3).accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
-    }
-    func show(_ w: Work?) { openWindow(id: "main"); NSApp.activate(); if let w { store.approach(w.id) } }
-}
-struct GlanceLine: View {
-    @Environment(Store.self) var store; let w: Work, open: (Work) -> Void; @State private var near = false; @State private var hover = false
-    var body: some View {
-        HStack(spacing: 0) {
-            Button { store.tick(w) } label: { Tick(done: w.done, near: near).frame(width: Grid.hang, height: 28, alignment: .leading).contentShape(Rectangle()) }.buttonStyle(.plain).onHover { near = $0 }.help("Done").accessibilityLabel("Mark \(w.heading) as done")
-            Button { open(w) } label: { HStack(spacing: 0) { Text(w.heading).font(.system(size: Grid.folded)).lineLimit(1); Spacer(minLength: 12); Text(store.dated(w)).font(.system(size: Grid.small)).foregroundStyle(hover ? Color.ink : .soft).lineLimit(1).fixedSize() }.frame(height: 28).contentShape(Rectangle()) }.buttonStyle(.plain).help("Open")
-        }.onHover { hover = $0 }.animation(Motion.fade, value: hover)
-    }
-}
-
 struct AppMenus: Commands {
     let store: Store; let reminder: DailyReminder; let login: LoginItem; @Environment(\.openWindow) private var openWindow
     @Bindable var updates = Updates.shared
@@ -359,21 +315,6 @@ final class SystemReminderCenter: ReminderCenter {
     }
 }
 
-struct MenuBarLabel: View {
-    let listening: Bool
-    let reminder: DailyReminder
-    let delegate: AppDelegate
-    @Environment(\.openWindow) private var openWindow
-    var body: some View {
-        Image(systemName: listening ? "mic.fill" : "checkmark.circle")
-            .onAppear {
-                let open: () -> Void = { openWindow(id: "main"); NSApp.activate() }
-                reminder.openMain = open
-                delegate.openMain = open
-            }
-    }
-}
-
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     var store: Store?
     var reminder: DailyReminder?
@@ -514,7 +455,7 @@ struct MenuBarLabel: View {
     }
     var body: some Scene {
         // MenuBarExtra stands first so main stays suppressed until AppDelegate sees whether macOS launched us at login
-        MenuBarExtra { Glance().environment(store) } label: { MenuBarLabel(listening: store.talk?.stage == .listening, reminder: reminder, delegate: delegate) }.menuBarExtraStyle(.window)
+        MenuBarExtra { GlanceWindow().environment(store) } label: { MenuBarLabel(store: store, reminder: reminder, delegate: delegate) }.menuBarExtraStyle(.window)
         Window("Nursing Baddies", id: "main") { Root().environment(store).disabled(Updates.shared.installing).allowsWindowActivationEvents(NursingBaddies.shooting ? true : nil).task {
             wearBow()
             #if SHOOT
