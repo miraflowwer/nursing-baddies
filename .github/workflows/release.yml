@@ -1,0 +1,47 @@
+name: Mac release
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-26
+    env:
+      TZ: Asia/Manila
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run planner checks
+        run: ./test.sh
+      - name: Build and verify the public package
+        run: |
+          number=$((GITHUB_RUN_NUMBER + 1))
+          echo "BUILD_NUMBER=$number" >> "$GITHUB_ENV"
+          BUILD_NUMBER=$number ./build.sh
+          ./release/package.sh "Nursing Baddies.app" build
+          mv "build/Nursing Baddies.zip" build/Nursing.Baddies.zip
+      - name: Sign the verified update
+        if: github.event_name == 'push'
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: zsh release/feed.sh
+      - name: Publish the app and update feed
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          promote=false
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then promote=true; fi
+          gh release create "build-$BUILD_NUMBER" build/Nursing.Baddies.zip build/appcast.xml \
+            --target "$GITHUB_SHA" --title "Nursing Baddies 1.0.$BUILD_NUMBER" --latest="$promote" \
+            --notes "Apple Silicon, macOS 26 or later. Download Nursing.Baddies.zip. Your planner stays on your Mac."

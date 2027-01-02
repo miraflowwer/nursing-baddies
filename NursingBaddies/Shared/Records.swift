@@ -15,7 +15,9 @@ import UniformTypeIdentifiers
         var b = store.backup; b.folder = store.files?.deletingLastPathComponent(); let all = b, files = store.files, gone = b.missing
         // Large files take a while, so the window stays alive meanwhile
         store.say("Backing up", undo: false)
+        Updates.shared.transfers += 1
         Task {
+            defer { Updates.shared.transfers -= 1 }
             do {
                 try await Task.detached { try all.pack(to: url, files: files) }.value
                 store.say("Backed up \(store.count(all.items.count))", undo: false)
@@ -28,7 +30,9 @@ import UniformTypeIdentifiers
     static func restore(_ store: Store) {
         let p = NSOpenPanel(); p.allowedContentTypes = [.zip, .json]; p.message = "Choose a Nursing Baddies backup"; p.prompt = "Choose"
         guard p.runModal() == .OK, let url = p.url else { return }
+        Updates.shared.transfers += 1
         Task {
+            defer { Updates.shared.transfers -= 1 }
             do {
                 let b = try await Task.detached { try Backup.read(url) }.value; defer { b.discard() }
                 let when = b.saved.map { ", saved on \($0.says("MMMM d, yyyy 'at' h:mm a"))," } ?? ""

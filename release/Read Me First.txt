@@ -7,7 +7,13 @@ How to install
 Drag Nursing Baddies.app into your Applications folder.
 
 First open
-Because this app is not from the App Store, double-click Nursing Baddies once. macOS will say it could not verify the app. Click Done, then open System Settings > Privacy & Security, scroll down, and click Open Anyway. You only need to do this once.
+Because this app is not from the App Store, double-click Nursing Baddies once. macOS will say it could not verify the app. Click Done, then open System Settings > Privacy & Security, scroll down, and click Open Anyway. macOS may ask again after an update.
+
+First setup
+The planner starts empty. If you received a private tracker file, choose File > Restore and select it once. Restore replaces existing work. Skip this step when updating.
+
+Updates
+The app checks GitHub on launch, when you return to it, and every 15 minutes. Click Update Now in the top right to start early. By default, the download starts after eight seconds with the planner open and idle. Finish editing and save your work before it restarts. To choose when to update, turn off Install Updates Automatically in the Nursing Baddies menu.
 
 Works offline
 Deadlines, backups, and viewing Office files all work offline.

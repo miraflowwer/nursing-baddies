@@ -1,8 +1,15 @@
 #!/bin/zsh
-# Logic checks, without a window. Needs test/work.json, a converted export that is not committed.
+# Logic checks, without a window. Use synthetic data on a clean checkout.
 set -e
 cd "${0:h}"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-UI="(App|Front|Header|Icon|Islands|Calendar|Years|Item|Line|Office|Parts|Records|Sheet|Files|Voice)"
+UI="(Updates|App|Front|Header|Icon|Islands|Calendar|Years|Item|Line|Office|Parts|Records|Sheet|Files|Voice)"
 SRCS=(NursingBaddies/**/*.swift); SRCS=(${SRCS:#*/${~UI}.swift})
 swiftc $SRCS test/*.swift -o "$T/t"
+if [[ ! -f test/work.json ]]; then
+    ln -s "$PWD/NursingBaddies" "$T/NursingBaddies"
+    mkdir "$T/test"
+    cp test/*.txt "$T/test/"
+    cp test/fixture.json "$T/test/work.json"
+    cd "$T"
+fi
 "$T/t"
