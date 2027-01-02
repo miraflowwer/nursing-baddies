@@ -1,63 +1,5 @@
 import SwiftUI
 
-// The two columns beside a title: subject and kind, date and state. Opening the deadline underlines them where they stand, and each offers what it could be instead.
-struct Facts: View {
-    @Environment(Store.self) var store; let w: Work, spot: Spot, grid: Grid, awake: Bool; @Binding var tall: Tall?
-    var isOpen: Bool { spot.form == .open }
-    var marked: Bool { awake || store.pointed == .work(w.id) }
-    var body: some View {
-        let c = spot.cells, left = grid.subject - grid.title, right = grid.due - grid.title
-        ZStack(alignment: .topLeading) {
-            cell(.subject, c.subject, 0, left); cell(.type, c.kind, 1, left); cell(.priority, c.weight, 2, left)
-            cell(.date, c.due, 0, right); cell(.status, c.state, 1, right); cell(.time, c.time, 2, right)
-            if isOpen {
-                Reason(w: w).frame(width: grid.right - grid.subject, alignment: .leading).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
-                    var t = tall?.id == w.id ? tall! : Tall(id: w.id); if abs((t.right ?? -9) - h) > 0.5 { t.right = h; withAnimation(Motion.flow) { tall = t } }
-                }.offset(x: left, y: Ruler.flow(Grid.note, on: spot.base + Grid.last)).transition(.late)
-            }
-        }
-    }
-    @ViewBuilder func cell(_ f: Fact, _ s: String, _ row: CGFloat, _ x: CGFloat) -> some View {
-        if !s.isEmpty {
-            let asks = asked(f), hides = gives(f), size = row == 0 ? Grid.text : Grid.small, wide = (x < grid.due - grid.title ? grid.due - Grid.gap : grid.right) - grid.title - x
-            Cell(text: s, size: size, width: isOpen ? max(wide, Ruler.width(s, size) + 2) : wide, open: isOpen || asks, strong: isOpen || marked && !asks, control: AnyView(choice(f, s))).animation(Motion.fade) { $0.opacity(hides ? 0 : 1) }.offset(x: x, y: Ruler.top(size, on: spot.base + row * Grid.step)).transition(.late)
-        }
-    }
-    // A new deadline without a subject or a day asks for it where that would stand
-    func asked(_ f: Fact) -> Bool { !isOpen && spot.on == .new && store.isNew(w.id) && !store.erased.contains(w.id) && (f == .subject && w.subject.isEmpty || f == .date && w.due == nil && w.loose.isEmpty) }
-    // In a narrow window the word that takes it off the list needs the room of a date or a time
-    func gives(_ f: Fact) -> Bool {
-        guard marked, !isOpen, spot.on == .new, store.isNew(w.id), f == .date || f == .status else { return false }
-        let end = spot.ending(RemoveWord.word(w, store), grid); return end.covers && end.row == (f == .date ? 0 : 1)
-    }
-    @ViewBuilder func choice(_ f: Fact, _ s: String) -> some View {
-        switch f {
-        case .date, .time:
-            Button { store.dating = w.id } label: { Color.clear.contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityLabel(f == .date ? "Due: \(s)" : "Time: \(s)")
-                .popover(isPresented: Binding(get: { isOpen && store.dating == w.id && f == .date }, set: { if !$0, store.dating == w.id { store.dating = nil } }), arrowEdge: .bottom) { DayPicker(w: w) }
-        case .type: menu(s, "Type") { TypeChoices(w: w) }
-        case .priority: menu(s, "Priority") { Choices(options: priorities, current: w.priority) { v in store.edit(w.id) { $0.priority = v } } }
-        case .status: menu(s, "Status") { Choices(options: statuses, current: w.status) { store.setStatus(w, $0) } }
-        case .subject: menu(s, "Subject") { SubjectChoices(w: w) }
-        case .lead: EmptyView()
-        }
-    }
-    func menu<C: View>(_ s: String, _ name: String, @ViewBuilder _ content: () -> C) -> some View {
-        Menu { content() } label: { Color.clear.contentShape(Rectangle()) }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).accessibilityLabel("\(name): \(s)")
-    }
-}
-
-// One fact. The words stay where they are; the control lies over them once the deadline is open.
-struct Cell: View {
-    let text: String, size: CGFloat, width: CGFloat, open: Bool, strong: Bool, control: AnyView; @State private var hover = false
-    var body: some View {
-        Text(text).font(.system(size: size)).lineLimit(1).truncationMode(.tail).foregroundStyle(strong ? Color.ink : .soft).contentTransition(.opacity).accessibilityHidden(true)
-            .overlay(alignment: .bottom) { Rectangle().fill(hover ? Color.ink : .line).frame(height: 1).offset(y: 1).opacity(open ? 1 : 0) }
-            .overlay { if open { control.onHover { hover = $0 } } }.allowsHitTesting(open)
-            .frame(width: width, alignment: .leading).animation(Motion.fade, value: hover).animation(Motion.fade, value: strong)
-    }
-}
-
 // Why it is under Today, or when it will be
 struct Reason: View {
     @Environment(Store.self) var store; let w: Work
@@ -86,11 +28,13 @@ struct Details: View {
                     .focused($noting).onChange(of: noting) { if noting { store.beginNote(w) } else { store.endNote() } }.onExitCommand { noting = false }.onKeyPress(.return, phases: .down) { e in if e.modifiers.isEmpty { noting = false; return .handled }; return .ignored }
                     .onChange(of: store.jotting) { if store.jotting { noting = true; DispatchQueue.main.async { place = TextSelection(insertionPoint: note.wrappedValue.endIndex) } } }
                 FileList(w: w, linking: $linking).padding(.top, w.files.isEmpty && !linking ? 0 : 2)
-            }.padding(.bottom, 1).frame(minHeight: Grid.above(spot.rows), alignment: .top)
+            }.padding(.bottom, 4)
             Flow(space: apart, leading: Grid.row) {
+                if !w.done { Button("Date and time") { store.dating = w.id } }
                 ForEach(store.commands(w), id: \.self) { c in Button(c.rawValue) { run(c) }.accessibilityLabel(c == .delete ? "Delete \(w.heading)" : c.rawValue) }
             }.buttonStyle(Quiet(dark: true))
-        }.font(.system(size: Grid.small)).frame(width: spot.words, alignment: .leading)
+            Reason(w: w).padding(.top, 4)
+        }.font(.system(size: Grid.small)).frame(width: spot.width, alignment: .leading)
     }
     func run(_ c: Command) {
         switch c {

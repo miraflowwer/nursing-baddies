@@ -6,12 +6,12 @@ struct RemoveWord: View {
     // Beside "will be deleted" the word Remove would say the opposite of what it does
     static func word(_ w: Work, _ s: Store) -> String { s.erased.contains(w.id) ? "Keep it" : "Remove" }
     var body: some View {
-        let word = RemoveWord.word(w, store), end = spot.ending(word, grid), awake = spot.form != .open && (store.hover == .work(w.id) || store.pointed == .work(w.id))
+        let word = RemoveWord.word(w, store), awake = spot.form != .open && (store.hover == .work(w.id) || store.pointed == .work(w.id))
         if store.erased.contains(w.id) {
-            Words(text: w.heading, size: spot.size, on: spot.base, width: spot.words, rows: spot.rows, tone: .clear).strikethrough(true, color: .ink).allowsHitTesting(false).accessibilityHidden(true).transition(.late)
+            Words(text: w.heading, size: spot.size, on: spot.base, width: spot.words, rows: spot.rows, leading: Grid.step, tone: .clear).strikethrough(true, color: .ink).allowsHitTesting(false).accessibilityHidden(true).transition(.late)
         }
         Button(word) { store.leaveOut(w) }.buttonStyle(Quiet(strong: true)).font(.system(size: Grid.small)).fixedSize().help(store.talk == nil ? "\(word) (Space)" : word).accessibilityLabel("\(word): \(w.heading)")
-            .frame(width: spot.width, alignment: .trailing).offset(y: Ruler.top(Grid.small, on: spot.base + CGFloat(end.row) * Grid.step))
+            .frame(width: spot.width, alignment: .trailing).offset(y: Ruler.top(Grid.small, on: spot.base))
             .animation(Motion.fade) { $0.opacity(awake ? 1 : 0) }.allowsHitTesting(awake).accessibilityHidden(!awake)
     }
 }
@@ -20,7 +20,7 @@ struct RemoveWord: View {
 struct FrontWords: View {
     @Environment(Store.self) var store; let row: Row, grid: Grid; @Environment(\.appearsActive) private var active
     var body: some View {
-        let wide = grid.right - grid.title, asks = !store.question.isEmpty, room = wide - (asks ? 0 : Store.undoing)
+        let wide = grid.right - grid.left - Grid.hang, asks = !store.question.isEmpty, room = wide - (asks ? 0 : Store.undoing)
         ZStack(alignment: .topLeading) {
             if !row.says.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -37,7 +37,7 @@ struct FrontWords: View {
                 }.font(.system(size: Grid.small)).fixedSize().frame(height: Store.buttons).offset(y: row.restAt).transition(.late)
                 if !row.rest.isEmpty { Words(text: row.rest, size: Grid.small, on: row.restAt + Store.buttons + 20, tone: .soft).transition(.late) }
             }
-        }.offset(x: grid.title - grid.left)
+        }.offset(x: grid.left + Grid.hang)
     }
 }
 
