@@ -4,7 +4,9 @@ import AppKit
 
 // One line of the sheet, named by what stands on it
 enum Place: Hashable {
-    case today, day(Date), early, undated, done, week(Date), span, years
+    case today, day(Date), undated, done, week(Date), span, years
+    // The totals and the names of the columns
+    case totals, headings
     case semester(Int), subject(String, Int), adding(Int), next(Int)
     case hits(finished: Bool), new
 }
@@ -16,28 +18,25 @@ struct Grid: Equatable {
     // The top row of the window, and how far the names in it stay away from the window's buttons
     static let bar: CGFloat = 52, lights: CGFloat = 96, most: CGFloat = 1240, gap: CGFloat = 16, hang: CGFloat = 28
     // Sizes of type: the name of a semester, an open title, a folded one, the words beside it, and the small second row
-    static let head: CGFloat = 20, title: CGFloat = 17, folded: CGFloat = 15, text: CGFloat = 14, small: CGFloat = 13, date: CGFloat = 19
+    static let total: CGFloat = 32, head: CGFloat = 20, title: CGFloat = 17, folded: CGFloat = 15, text: CGFloat = 14, small: CGFloat = 13, date: CGFloat = 19
     // From one row of type to the next, in a title, among the facts and in a note
     static let leading: CGFloat = 23, step: CGFloat = 20, note: CGFloat = 18
-    // From the top of a deadline to its first baseline, and the whole height of one that takes a single row
-    static let base: CGFloat = 21, slim: CGFloat = 34
-    // From the first baseline of an open deadline to its last row, where the commands and the reason share a line, and how high a row of commands is
-    static let last: CGFloat = 63, row: CGFloat = 24
-    // The least room for the note and files above that row, below a title of so many rows
-    static func above(_ rows: Int) -> CGFloat { max(0, Ruler.flow(row, on: last) - Ruler.top(small, on: step + CGFloat(rows - 1) * leading)) }
+    // From the top of a deadline to its first baseline
+    static let base: CGFloat = 21
+    // How high a row of commands is
+    static let row: CGFloat = 24
     let width: CGFloat, height: CGFloat
     // How far a typed line that wraps pushes the sheet down
     var lift: CGFloat = 0
-    private var wide: CGFloat { min(max((width - 820) / 380, 0), 1) }
+    var wide: CGFloat { min(max((width - 820) / 380, 0), 1) }
     private var tall: CGFloat { min(max((height - 600) / 160, 0), 1) }
-    var left: CGFloat { max(40 + 56 * wide, (width - Grid.most) / 2).rounded() }
+    var left: CGFloat { max(28 + 12 * wide, (width - Grid.most) / 2).rounded() }
     var right: CGFloat { width - left }
     // After the number come the name, the titles, the subject and the date
     var name: CGFloat { left + (66 + 14 * wide).rounded() }
     var title: CGFloat { left + (182 + 34 * wide).rounded() }
     var subject: CGFloat { (title + (right - title) * (0.48 + 0.01 * wide)).rounded() }
     var due: CGFloat { (title + (right - title) * (0.83 - 0.035 * wide)).rounded() }
-    var room: CGFloat { subject - Grid.gap - title }
     // The line she writes on is the largest thing in the window. Under it lies the rule from which the sheet hangs.
     var pen: CGFloat { (30 + 12 * wide).rounded() }
     var line: CGFloat { (Grid.bar + 4 + 16 * tall + pen * Ruler.capital).rounded() }
@@ -46,10 +45,6 @@ struct Grid: Equatable {
     var number: CGFloat { (28 + 4 * wide).rounded() }
     var fold: CGFloat { (40 + 6 * tall).rounded() }
     var inset: CGFloat { (14 + 3 * tall).rounded() }
-    private var after: CGFloat { (13 + 4 * tall).rounded() }
-    // Below a deadline. From the fourth on they close ranks, so the days after an open line stay in sight.
-    static let few = 3, closest: CGFloat = 8
-    func after(_ n: Int) -> CGFloat { max(Grid.closest, after - 2 * CGFloat(max(0, n - Grid.few))) }
     static let foot: CGFloat = 40
     // Between two commands. Those of a deadline under Today fit one row in the smallest window too.
     var apart: CGFloat { (12 + 6 * wide).rounded() }
@@ -96,25 +91,24 @@ enum Ruler {
     }
 }
 
-// What the two columns beside a title say. The third row is for an open deadline.
-struct Cells: Equatable { var subject = "", kind = "", weight = "", due = "", state = "", time = ""; var second: Bool { !kind.isEmpty || !state.isEmpty } }
-
 // The place and form of one deadline
 struct Spot: Equatable {
-    // Named on a folded line, listed in one row, listed with its note and facts, or open to be changed
-    enum Form { case folded, slim, full, open, cell }
+    // Named on a folded line, a row of a table, open to be changed, or in a day of a week
+    enum Form { case folded, full, open, cell }
     var form = Form.full; let on: Place; var x: CGFloat = 0, y: CGFloat = 0, width: CGFloat = 0, height: CGFloat = 0
     // Its first baseline, the room its title has and the rows it takes there
     var base = Grid.base, words: CGFloat = 0, rows = 1, comma = false
     // Titles that do not fit a folded line wait behind the first one, unseen. Finished ones, and those beside one being typed, are soft.
     var shown = true, quiet = false, cells = Cells(), turn = 0
-    var size: CGFloat { form == .cell ? Grid.small : form == .folded || form == .slim ? Grid.folded : Grid.title }
+    // In a table: which columns it has, how far its row reaches to the left of the title, and the rows under that
+    var kind = Columns.Kind.list, lead: CGFloat = 0, unders = 0
+    var size: CGFloat { form == .cell ? Grid.small : Grid.folded }
 }
 
 // Everything on the sheet that is not a deadline
 struct Row: Identifiable, Equatable {
-    // Folded to one line, unfolded, the name of the listed semester, or a plain list of what was found
-    enum Form { case folded, open, head, list, island, week, years }
+    // Folded to one line, open to write a name on, a band over its table, and what stands between them
+    enum Form { case folded, open, band, totals, line, headings, week, years }
     let id: Place; var form = Form.folded, number = ""; let name: String; var under: [String] = []
     // With nothing to do on it, and about to take a deadline
     var quiet = false, taking = false
@@ -125,18 +119,20 @@ struct Row: Identifiable, Equatable {
     var says = "", saysAt: CGFloat = 0, empty = false
     // Under a list of new deadlines: what needed no line of its own
     var more: [String] = [], moreAt: CGFloat = 0
+    // On a band: its columns, the words beside its name, where a new row is written, and what can be started early with how many more there are
+    var kind = Columns.Kind.list, detail = "", blankAt: CGFloat = 0, early: [UUID] = [], earlyMore: [UUID] = [], earlyAt: CGFloat = 0, stops = false
     var spoken = "", turn = 0
 }
 
 // Where a day stands in a week, so a deadline can be let go there
 struct Slot: Equatable { let day: Date, frame: CGRect }
 struct Plan: Equatable {
-    // Short copies of deadlines that stand on their day, the days of the weeks on show, and where the front sheet ends
-    var copies: [UUID: Spot] = [:], slots: [Slot] = [], edge: CGFloat?
+    // The days of the weeks on show, and where the front sheet ends
+    var slots: [Slot] = [], edge: CGFloat?
     var rows: [Row] = [], lines: [UUID: Spot] = [:], order: [UUID] = [], stops: [Stop] = [], height: CGFloat = 0
     // Everything is put down in the order it is read
     private var turns = 0
-    mutating func put(_ r: Row) { turns += 1; rows.append(r); rows[rows.count - 1].turn = turns; if r.form == .folded || r.empty { stops.append(.line(r.id)) } }
+    mutating func put(_ r: Row) { turns += 1; rows.append(r); rows[rows.count - 1].turn = turns; if r.form == .folded || r.stops { stops.append(.line(r.id)) } }
     mutating func put(_ id: UUID, _ s: Spot) { turns += 1; lines[id] = s; lines[id]!.turn = turns; order.append(id); if s.form != .folded { stops.append(.work(id)) } }
     func row(_ p: Place) -> Row? { rows.first { $0.id == p } }
     // The line at a height on the sheet
@@ -145,21 +141,21 @@ struct Plan: Equatable {
     func place(at p: CGPoint) -> Place? { slots.first { $0.frame.contains(p) }.map { .day($0.day) } ?? rows.first { p.y >= $0.y && p.y < $0.y + $0.height && p.x >= $0.x && p.x < $0.x + $0.width }?.id }
     // What stands under the pointer
     func stop(at p: CGPoint, _ g: Grid) -> Stop? {
-        if let id = order.first(where: { id in let s = lines[id]!; return s.form != .folded && s.shown && p.x >= s.x - Grid.hang && p.x < s.x + s.width && p.y >= s.y && p.y < s.y + s.height }) { return .work(id) }
-        return p.x > g.left - Grid.gap && p.x < g.right + Grid.gap ? place(at: p).map { .line($0) } : nil
+        if let id = order.first(where: { id in let s = lines[id]!; return s.form != .folded && s.shown && p.x >= s.x - s.lead && p.x < s.x + s.width && p.y >= s.y && p.y < s.y + s.height }) { return .work(id) }
+        return p.x >= 0 && p.x < g.width ? place(at: p).map { .line($0) } : nil
     }
     // Where the caret stands before a line or a deadline
     func point(_ s: Stop?, _ g: Grid) -> CGPoint? {
         switch s {
-        case .work(let id): lines[id].flatMap { $0.form == .folded ? nil : CGPoint(x: $0.x - 6, y: $0.y + $0.base) }
+        case .work(let id): lines[id].flatMap { $0.form == .folded ? nil : CGPoint(x: $0.x - $0.lead - ($0.lead > 0 ? 11 : 6), y: $0.y + $0.base) }
         case .line(let p): row(p).map { CGPoint(x: max($0.x, g.left) - 11, y: $0.y + $0.base) }
         case nil: nil
         }
     }
 }
 
-// How tall an open deadline turned out to be: its note and files at the left, the reason it is listed at the right
-struct Tall: Equatable { let id: UUID; var left: CGFloat?, right: CGFloat? }
+// How tall an open deadline turned out to be below its title
+struct Tall: Equatable { let id: UUID; var left: CGFloat? }
 
 // Puts the lines down, one below the other
 struct Compositor {
@@ -191,53 +187,18 @@ struct Compositor {
         y += r.height
     }
 
-    // An open line lists its deadlines below each other. Finished ones take one row.
-    mutating func open(_ line: Row, _ works: [Work]) {
-        var r = line; r.y = y; if r.form == .folded { r.form = .open }
-        let list = r.form == .list, side = g.title - g.left - Grid.hang - Grid.gap, named = r.number.isEmpty && !list ? Ruler.rows(r.name, Grid.title, side, most: 3) : 1
-        r.base = list ? 6 + Grid.base + 1 : g.inset + Grid.base; r.empty = works.isEmpty
-        // What can be settled at once comes before the deadlines it is about, everything else after them
-        var at = y + (list ? 6 : g.inset), spots: [(UUID, Spot)] = []; let first = r.id == .today && !works.isEmpty && !r.says.isEmpty
-        if first { r.saysAt = r.base; at += 30 }
-        let after = g.after(works.count { !$0.done })
-        for w in works {
-            let form: Spot.Form = s.open == w.id ? .open : list || w.done ? .slim : .full, cells = s.cells(w, on: r.id, form), size = form == .slim ? Grid.folded : Grid.title
-            var spot = Spot(form: form, on: r.id, x: g.title, y: at, width: g.right - g.title, base: form == .slim ? Grid.base + 1 : Grid.base, words: g.room, rows: Ruler.rows(w.heading, size, g.room, most: form == .open ? 4 : form == .full ? 2 : 1), quiet: w.done, cells: cells)
-            let title = spot.base + CGFloat(spot.rows - 1) * Grid.leading
-            switch form {
-            case .folded, .slim, .cell: spot.height = Grid.slim
-            case .full: spot.height = title + (cells.second || !w.note.isEmpty ? Grid.step : 0) + after
-            case .open:
-                let mine = tall?.id == w.id ? tall : nil, guess = Compositor.guess(w, s, g, spot.rows)
-                spot.height = max(title + Grid.step + (mine?.left ?? guess.left), Grid.base + Grid.step * 3 + (mine?.right ?? guess.right)) + 14
-            }
-            spots.append((w.id, spot)); at += spot.height
-        }
-        // The names under the number need their own room
-        let least = r.base + max(CGFloat(r.under.count) * Grid.step, CGFloat(named - 1) * 22 + (r.number.isEmpty ? Grid.step : 24)) + 18
-        if works.isEmpty { r.saysAt = r.base; at = max(at, y + least) } else if !first, !r.says.isEmpty { r.saysAt = at - y + 12; at += 24 }
-        if !r.more.isEmpty { r.moreAt = at - y + 10; at += r.more.reduce(4) { $0 + CGFloat(Ruler.rows($1, Grid.small, g.right - g.title, most: Compositor.told)) * Grid.note + 4 } }
-        if !list { at += 8 } else { at += 6 }
-        r.height = max(at - y, list ? 0 : least)
-        if r.spoken.isEmpty { r.spoken = r.name }
-        p.put(r); for (id, spot) in spots { p.put(id, spot) }
-        y += r.height
+    // A line that is open to write a name on
+    mutating func open(_ line: Row) {
+        var r = line; r.form = .open; r.y = y; r.base = g.inset + Grid.base; r.height = r.base + Grid.step * 2 + 20; if r.spoken.isEmpty { r.spoken = r.name }
+        p.put(r); y += r.height
     }
-    // Close enough to start opening with; the view reports the real heights
-    static func guess(_ w: Work, _ s: Store, _ g: Grid, _ rows: Int) -> (left: CGFloat, right: CGFloat) {
-        let note = CGFloat(Ruler.rows(w.note.isEmpty ? Store.prompt : w.note, Grid.small, g.room, most: 40)) * Grid.note - 2, files = w.files.isEmpty ? 0 : CGFloat(w.files.count) * Grid.step + 2
-        let commands = Ruler.lines(s.commands(w).map { Ruler.width($0.rawValue, Grid.small) }, g.apart, g.room)
-        return (max(note + files + 1, Grid.above(rows)) + CGFloat(commands) * Grid.row, CGFloat(Ruler.rows(s.reason(w).map(\.text).joined(separator: " "), Grid.small, g.right - g.subject, most: 3)) * Grid.note)
-    }
-
-    mutating func head(_ line: Row) { var r = line; r.form = .head; r.y = y; r.base = Grid.head; r.height = 36; r.spoken = r.name; p.put(r); y += r.height }
 }
 
 private struct PlanKey: Equatable {
     let items: [Work], batch: [Work], erased: Set<UUID>, justAdded: Set<UUID>
     let terms: [Term], lead: [String: Int], today: Date, page: Page
     let unfolded: Place?, open: UUID?, shownDay: Date?, year: Int?
-    let settling: [UUID: Work], talkNil: Bool, aside: Aside
+    let settling: [UUID: Work], talkNil: Bool, aside: Aside, sieve: Sieve?, blank: Place?
     let question: String, understoodLast: String
     let grid: Grid, typed: Typed, tall: Tall?
 }
@@ -263,21 +224,21 @@ extension Store {
     // From this many on, late work can be ticked in one go
     static let pile = 3
     // What the Days page shows: open work, and what was finished today until the day ends. What a list would change stands on the list for now.
-    var written: [Work] { items.filter { !isNew($0.id) && (!$0.done || $0.doneOn == today || settling[$0.id] != nil) }.map { settling[$0.id] ?? $0 } }
+    var written: [Work] { let s = sifting; return items.filter { !isNew($0.id) && (!$0.done || $0.doneOn == today || settling[$0.id] != nil) }.map { settling[$0.id] ?? $0 }.filter { passes($0, s) } }
 
     func plan(_ g: Grid, _ t: Typed, tall: Tall? = nil) -> Plan {
         let key = PlanKey(
             items: items, batch: batch, erased: erased, justAdded: justAdded,
             terms: terms, lead: lead, today: today, page: page,
             unfolded: unfolded, open: open, shownDay: shownDay, year: year,
-            settling: settling, talkNil: talk == nil, aside: aside,
+            settling: settling, talkNil: talk == nil, aside: aside, sieve: sieve, blank: blank,
             question: question, understoodLast: understoodLast,
             grid: g, typed: t, tall: tall
         )
         if let hit = PlanCache.get(self, key) { return hit }
         var c = Compositor(s: self, g: g, fresh: Set(t.ghosts.map(\.id)), tall: tall, y: g.top)
         // In front of the page she was on lies what is new
-        if !batch.isEmpty { front(&c, t); shown(&c, [], listed: true) }
+        if !batch.isEmpty { front(&c, t); shown(&c, []) }
         else if !t.hits.isEmpty { found(&c, t) }
         else { shown(&c, t.ghosts) }
         c.p.height = c.y + Grid.foot
@@ -285,16 +246,16 @@ extension Store {
         return c.p
     }
 
-    private func shown(_ c: inout Compositor, _ ghosts: [Work], listed: Bool = false) {
-        switch page { case .home: subjects(&c, ghosts); case .days: days(&c, ghosts, listed: listed); case .week: week(&c, ghosts); case .month: month(&c, ghosts) }
+    private func shown(_ c: inout Compositor, _ ghosts: [Work]) {
+        switch page { case .home: subjects(&c, ghosts); case .days: days(&c, ghosts); case .week: week(&c, ghosts); case .month: month(&c, ghosts) }
     }
 
     // What was found, then the same words as a new deadline
     private func found(_ c: inout Compositor, _ t: Typed) {
         let hits = t.hits.prefix(40).compactMap(work)
         for (finished, name) in [(false, "To do"), (true, "Finished")] {
-            let works = hits.filter { $0.done == finished }; if !works.isEmpty { c.open(Row(id: .hits(finished: finished), form: .list, name: name), works) }
+            let works = hits.filter { $0.done == finished }; if !works.isEmpty { c.band(Row(id: .hits(finished: finished), name: name), works, .list) }
         }
-        if !t.ghosts.isEmpty { c.open(Row(id: .new, form: .list, name: "New"), t.ghosts) }
+        if !t.ghosts.isEmpty { c.band(Row(id: .new, name: "New"), t.ghosts, .list) }
     }
 }

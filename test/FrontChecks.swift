@@ -9,13 +9,13 @@ func checkFront() {
 
     for (n, add, leave, enter) in [(1, "Add it to my planner", "Throw it away", "Return adds it to your planner"), (2, "Add both to my planner", "Throw both away", "Return adds both to your planner"), (4, "Add all four to my planner", "Throw all four away", "Return adds all four to your planner")] {
         let s = waiting(n), r = plan(s).rows[0]
-        expect("a list of \(n) has a name and no number", r.id == .new && r.number.isEmpty && r.name == "New" && r.under.joined(separator: " ") == "not in your planner yet")
+        expect("a list of \(n) has a name and no number", r.id == .new && r.number.isEmpty && r.name == "New" && r.detail == "not in your planner yet")
         says("the buttons for \(n)", [r.subject, r.due].joined(separator: " / "), "\(add) / \(leave)"); says("Return for \(n)", s.promise, enter)
         says("where \(n) go", r.rest, n == 1 ? "It goes to its own day." : "Each one goes to its own day.")
     }
     let mixed = waiting(3); var later = mixed.items[8]; later.due = day(2027, 1, 20); let gone = mixed.items[7]; mixed.batch += [later, gone]; mixed.erased = [gone.id]
     says("a mixed list says it", plan(mixed).rows[0].subject, "Add three, change one, delete one"); says("Return says it too", mixed.promise, "Return adds three, changes one, deletes one"); says("throwing it away deletes nothing", plan(mixed).rows[0].due, "Throw the list away")
-    expect("what will be deleted says so", plan(mixed).lines[gone.id]!.cells.due == "will be deleted" && plan(mixed).lines[gone.id]!.on == .new)
+    expect("what will be deleted says so", plan(mixed).lines[gone.id]!.cells.remark == "Will be deleted" && plan(mixed).lines[gone.id]!.on == .new)
     mixed.batch = [gone]; says("one to delete", mixed.adding, "Delete it from my planner"); mixed.erased = []; mixed.batch = [later]; says("one to change", mixed.adding, "Change it in my planner"); says("named for what it is", plan(mixed).rows[0].name, "Changes")
 
     let bare = waiting(0); bare.batch = [Work(title: "Recitation", subject: "")]; let asks = plan(bare).lines[bare.batch[0].id]!.cells; expect("without a subject and a day it asks", asks.subject == "Subject?" && asks.due == "Day?")
@@ -26,30 +26,30 @@ func checkFront() {
     talks.batch = []; says("without a list the question stands at the top", talks.promise, "Which quiz?"); talks.talk = nil; expect("afterwards the caret is hers again", talks.pointed == nil)
     talks.talk = Talk(stage: .opening, fetched: 0.4); says("the speech files", talks.promise, "Getting English speech files, once: 40 percent"); talks.talk = Talk(stage: .listening, fetched: 1); says("and only until they are there", talks.fetching, nil)
 
-    let look = waiting(2); expect("the planner lies behind", !look.looksBehind(plan(look))); look.cursor = .work(look.batch[0].id); expect("a caret on the list leaves it there", !look.looksBehind(plan(look))); look.cursor = .line(.today); expect("a caret in the planner brings it up", look.looksBehind(plan(look))); look.cursor = nil; look.unfold(.today); expect("a click too", look.looksBehind(plan(look))); look.batch = []; expect("without a list nothing lies in front", plan(look).edge == nil)
+    let look = waiting(2); look.show(.days); expect("the planner lies behind", !look.looksBehind(plan(look))); look.cursor = .work(look.batch[0].id); expect("a caret on the list leaves it there", !look.looksBehind(plan(look))); look.cursor = .line(.today); expect("a caret in the planner brings it up", look.looksBehind(plan(look))); look.cursor = nil; look.unfold(.today); expect("a click too", look.looksBehind(plan(look))); look.batch = []; expect("without a list nothing lies in front", plan(look).edge == nil)
 
     let long = "Bring the graphing paper, two pens and the signed form, and read the chapters on vital signs before the lab starts. "
     for g in sizes { for n in [1, 4, 12] { for form in ["listed", "open", "speaking"] {
         let s = waiting(n), name = "\(n) \(form) at \(Int(g.width))"
-        let three = (1...9).map { String(repeating: long, count: $0) }.first { Ruler.rows($0, Grid.small, g.room, most: 40) >= 3 }!
+        let three = (1...9).map { String(repeating: long, count: $0) }.first { Ruler.rows($0, Grid.small, g.columns(.list).title.width, most: 40) >= 3 }!
         s.batch[0].note = three; s.batch[n - 1].time = "8:00 AM"; s.batch[n - 1].title = "A name so long that it has to take a second line somewhere on this sheet, whatever the size of the window is"
         s.understoodLast = "Changed \u{201C}cruise about vitamin signs\u{201D} to \u{201C}coverage about vital signs\u{201D}. " + long; s.aside.left = [long, "I am tired"]
         if form == "open" { s.open = s.batch[0].id }; if form == "speaking" { s.talk = Talk(stage: .listening) }
-        let p = plan(s, g), r = p.rows[0], l = s.batch.map { p.lines[$0.id]! }, wide = g.right - g.title, end = l.map { $0.y + $0.height }.max()! - r.y
+        let p = plan(s, g), r = p.rows[0], l = s.batch.map { p.lines[$0.id]! }, wide = g.right - g.left - Grid.hang, end = l.map { $0.y + $0.height }.max()! - r.y
         expect("\(name): stacked, inside, apart", stacked(p) && inside(p) && apart(p))
-        expect("\(name): inside the window", l.allSatisfy { $0.x >= g.left && $0.x + $0.width <= g.right + 0.01 && $0.words <= g.room })
+        expect("\(name): inside the window", l.allSatisfy { $0.x >= g.left && $0.x + $0.width <= g.right + 0.01 && $0.words == g.columns(.list).title.width })
         expect("\(name): the edge is 20 below, the planner 28 further", p.edge == r.y + r.height + 20 && p.rows[1].y == p.edge! + 28)
         let said = r.saysAt + CGFloat(Ruler.rows(r.says, Grid.small, wide - Store.undoing, most: Compositor.told) - 1) * Grid.note
         let more = r.more.map { CGFloat(Ruler.rows($0, Grid.small, wide, most: Compositor.told)) * Grid.note + 4 }.reduce(r.moreAt - Grid.note, +)
         expect("\(name): the words come under the deadlines", r.saysAt - Grid.small >= end && (r.more.isEmpty ? r.height >= said : r.moreAt - Grid.small >= said && r.height >= more))
         if form != "speaking" { expect("\(name): the buttons come last", r.restAt >= more && r.restAt + Store.buttons + 20 < r.height && Ruler.width(r.subject, Grid.small) + Ruler.width(r.due, Grid.small) + 80 <= wide) }
-        for s in l where s.form != .open { let e = s.ending("Remove", g); expect("\(name): Remove stays on its row", s.base + CGFloat(e.row) * Grid.step + 4 <= s.height) }
+        expect("\(name): Remove has its own room", g.right - g.columns(.list).all.last!.end >= Ruler.width("Remove", Grid.small))
     } } }
 
     // In the place of older checks
     let line = waiting(0); line.items = []; line.draft = "Funda quiz Tuesday, Pcom report Friday"; says("Return says what it does with a typed pair", line.promise, "Return adds both to your planner"); line.clear()
     line.wrote("Pcom report Jan 12\n\n Ethics exam Friday 8am \nbring gloves"); expect("each line is a deadline of the list", line.batch.count == 3 && line.promise == "Return adds all three to your planner" && plan(line).rows[0].id == .new && plan(line).rows[0].number.isEmpty)
-    let (s, mouth) = talking(); mouth.say("Ethics quiz on Friday. And a Pathfit report on Monday"); expect("while she speaks all days are folded behind the list", until { s.batch.count == 2 } && plan(s).rows[0].id == .new && plan(s).rows.dropFirst().allSatisfy { $0.form != .open })
+    let (s, mouth) = talking(); mouth.say("Ethics quiz on Friday. And a Pathfit report on Monday"); expect("while she speaks the days stand behind the list", until { s.batch.count == 2 } && plan(s).rows[0].id == .new && plan(s).lines.values.allSatisfy { $0.form != .open })
     s.back(); expect("Escape ends the listening, the list stays", until { s.talk == nil } && mouth.shut == 1 && s.batch.count == 2 && s.promise == "Return adds both to your planner"); expect("then the buttons are there", plan(s).rows[0].subject == "Add both to my planner" && plan(s).rows[0].due == "Throw both away")
     let moved = said("The Pcom quiz is moved to January 11."), old = moved.items.first { $0.subject == "Purposive Communication" && !$0.done }!; expect("a moved deadline stays the same one", moved.batch.map(\.id) == [old.id] && moved.batch[0].due == day(2027, 1, 11) && moved.batch[0].note == old.note && moved.promise == "Return changes it in your planner")
     says("one new and one changed", said("The Funda RLE retdem is on January 20. I have an ethics quiz on January 14.").promise, "Return adds one, changes one")

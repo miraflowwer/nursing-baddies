@@ -27,6 +27,9 @@ APP="$STAGE/Nursing Baddies.app"
 # Copy with ditto so bundle structure, symlinks, and permissions stay intact
 /usr/bin/ditto "$SRC_APP" "$APP"
 
+[[ ! -e "$APP/Contents/Resources/work.json" ]] || { echo "refusing to package private work" >&2; exit 1; }
+[[ -f "$APP/Contents/Frameworks/Sparkle.framework/Sparkle" ]] || { echo "missing updater" >&2; exit 1; }
+
 # Outer custom icon files (Icon\r + FinderInfo) break strict codesign verification.
 # The bundle already carries AppIcon in Contents/Info.plist and Assets.car.
 if ! codesign --verify --deep --strict "$APP" >/dev/null 2>&1; then

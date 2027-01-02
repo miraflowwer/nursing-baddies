@@ -9,6 +9,7 @@ func checkPlanCache() {
         let s = Store(today: baseDay)
         s.terms = loaded.fullTerms
         s.items = loaded.fullItems
+        s.page = .days
         return s
     }
 
@@ -19,7 +20,7 @@ func checkPlanCache() {
         let idx = s.items.firstIndex { $0.id == target.id }!
         let p0 = s.plan(g, Typed())
         var sameID = s.items[idx]
-        sameID.title = "Renamed Same ID Deadline"
+        sameID.title = "Renamed Same ID Deadline"; sameID.note = "Changed"
         s.items[idx] = sameID
         let p1 = s.plan(g, Typed())
         expect("plan cache invalidates on items change with same id", p0 != p1)
@@ -45,14 +46,13 @@ func checkPlanCache() {
         let p0 = s.plan(g, t)
         s.erased = [target.id]
         let p1 = s.plan(g, t)
-        expect("plan cache invalidates on erased change", p0 != p1 && p1.lines[target.id]?.cells.due == Store.deleted)
+        expect("plan cache invalidates on erased change", p0 != p1 && p1.lines[target.id]?.cells.remark == Store.deleted.raised)
     }
 
     // 4. justAdded
     do {
         let s = freshStore()
         let target = s.items.first { $0.due == baseDay.adding(4) && !$0.done }!
-        s.unfolded = .day(baseDay.adding(4))
         let p0 = s.plan(g, Typed())
         s.justAdded = [target.id]
         let p1 = s.plan(g, Typed())
@@ -105,8 +105,7 @@ func checkPlanCache() {
     // 9. unfolded
     do {
         let s = freshStore()
-        let p0 = s.plan(g, Typed())
-        s.unfolded = .day(baseDay.adding(4))
+        s.tick(s.now[0]); s.settling = [:]; let p0 = s.plan(g, Typed()); s.unfolded = .done
         let p1 = s.plan(g, Typed())
         expect("plan cache invalidates on unfolded change", p0 != p1)
     }
@@ -147,7 +146,7 @@ func checkPlanCache() {
         let s = freshStore()
         var w = s.now[0]
         let p0 = s.plan(g, Typed())
-        w.title = "Settling Title Changed"
+        w.title = "Settling Title Changed"; w.note = "Changed"
         s.settling = [w.id: w]
         let p1 = s.plan(g, Typed())
         expect("plan cache invalidates on settling change", p0 != p1)
@@ -221,7 +220,7 @@ func checkPlanCache() {
         s.unfolded = .day(target.due!)
         s.open = target.id
         let p3 = s.plan(g, Typed(), tall: nil)
-        let p4 = s.plan(g, Typed(), tall: Tall(id: target.id, left: 260, right: 20))
+        let p4 = s.plan(g, Typed(), tall: Tall(id: target.id, left: 260))
         expect("plan cache invalidates on tall change", p3 != p4)
     }
 
@@ -244,6 +243,12 @@ func checkPlanCache() {
             return w == ref
         }
         expect("Ruler.width matches uncached reference", ok)
+    }
+
+    // The filter and the blank row
+    do {
+        let s = freshStore(), p0 = s.plan(g, Typed()); s.sieve = Sieve(fact: .priority, name: "High"); let p1 = s.plan(g, Typed()); s.sieve = nil; s.blank = .today
+        expect("plan cache invalidates on the filter and on a blank row", p0 != p1 && s.plan(g, Typed()) != p0)
     }
 
     // 21. Cache hit returns exact same Plan
