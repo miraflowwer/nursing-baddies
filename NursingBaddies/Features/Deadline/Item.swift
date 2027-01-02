@@ -148,10 +148,11 @@ struct TypeChoices: View {
 struct LeadChoices: View {
     @Environment(Store.self) var store; let w: Work
     static let days = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30]
+    static func name(_ n: Int) -> String { n == 0 ? "On the Day" : "\(Store.ahead(n)) before".capitalized }
     var body: some View {
         let now = store.leadDays(w), usual = store.lead[w.type] ?? 2
-        ForEach((LeadChoices.days + (LeadChoices.days.contains(now) ? [] : [now])).sorted(), id: \.self) { n in Toggle(n == 0 ? "On the day" : "\(Store.ahead(n)) before", isOn: Binding(get: { n == now }, set: { _ in store.edit(w.id) { $0.lead = n } })) }
-        if w.lead != nil, now != usual { Divider(); Button("As Usual, \(usual == 0 ? "On the Day" : "\(Store.ahead(usual)) before")") { store.edit(w.id) { $0.lead = nil } } }
+        ForEach((LeadChoices.days + (LeadChoices.days.contains(now) ? [] : [now])).sorted(), id: \.self) { n in Toggle(LeadChoices.name(n), isOn: Binding(get: { n == now }, set: { _ in store.edit(w.id) { $0.lead = n } })) }
+        if w.lead != nil, now != usual { Divider(); Button("As Usual, \(LeadChoices.name(usual))") { store.edit(w.id) { $0.lead = nil } } }
     }
 }
 

@@ -26,7 +26,7 @@ struct Line: View {
             // The note keeps its distance to the title on every way, also while neither is read, so the two never cross
             if !w.note.isEmpty, spot.shown {
                 let read = spot.form == .full && !carried
-                Words(text: w.note.raised, size: Grid.small, on: title + Grid.step, width: grid.room).animation(handing(read)) { $0.opacity(read ? 1 : 0) }.allowsHitTesting(false).accessibilityHidden(true)
+                Words(text: w.note, size: Grid.small, on: title + Grid.step, width: grid.room).animation(handing(read)) { $0.opacity(read ? 1 : 0) }.allowsHitTesting(false).accessibilityHidden(true)
             }
             if listed, store.isNew(w.id) { RemoveWord(w: w, spot: spot, grid: grid) }
             if listed {

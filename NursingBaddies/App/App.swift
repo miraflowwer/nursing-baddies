@@ -54,7 +54,7 @@ struct Glance: View {
                 Microphone(size: Glance.microphone) { show(nil); store.beginTalk() }.padding(.trailing, -Microphone.slack(Glance.microphone))
             }
             Rectangle().fill(Color.caret).frame(height: 2).padding(.top, 5)
-            if !new.isEmpty { VStack(alignment: .leading, spacing: 3) { ForEach(Array(new.prefix(Glance.next).enumerated()), id: \.offset) { _, w in Text("\(w.heading), \([store.understood(w).lowercased(), store.dated(w).lowercased()].filter { !$0.isEmpty }.joined(separator: ", "))").fixedSize(horizontal: false, vertical: true) } }.font(.system(size: Grid.small)).foregroundStyle(Color.soft).padding(.top, 8) }
+            if !new.isEmpty { VStack(alignment: .leading, spacing: 3) { ForEach(Array(new.prefix(Glance.next).enumerated()), id: \.offset) { _, w in Text(store.preview(w)).fixedSize(horizontal: false, vertical: true) } }.font(.system(size: Grid.small)).foregroundStyle(Color.soft).padding(.top, 8) }
             head("Today", store.today.says("EEEE, MMMM d"))
             if bound.isEmpty { Text(store.statement).font(.system(size: Grid.folded)).padding(.vertical, 6) }
             lines(bound, Glance.most)

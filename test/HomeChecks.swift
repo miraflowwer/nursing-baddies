@@ -29,11 +29,11 @@ func checkHome() {
     var paper = Work(title: "reflection paper", subject: "Ethics"); paper.term = 12; paper.due = t.adding(9); s.batch = [paper]
     for g in [wide, least, full] {
         let p = sheet(s, g), ethics = p.row(.subject("Ethics", 12))!
-        says("a waiting paper is named in its line at \(Int(g.width))", ethics.rest + ethics.subject, "Reflection paper, not added yet"); expect("and is put down once at \(Int(g.width))", p.lines[paper.id]?.on == .new && !ethics.quiet && Set(p.order).count == p.order.count && stacked(p) && inside(p) && apart(p))
+        says("a waiting paper is named in its line at \(Int(g.width))", ethics.rest + ethics.subject, "reflection paper, not added yet"); expect("and is put down once at \(Int(g.width))", p.lines[paper.id]?.on == .new && !ethics.quiet && Set(p.order).count == p.order.count && stacked(p) && inside(p) && apart(p))
     }
     var talkOf = paper; talkOf.id = UUID(); talkOf.subject = funda.subject; talkOf.title = "a report with a name far too long for the column beside the titles of its subject"; s.batch = [paper, talkOf]
     says("a long name gives way to a number", sheet(s, least).row(.subject(funda.subject, 12))!.subject, "One not added yet"); expect("and the titles make room", apart(sheet(s, least)) && sheet(s, least).lines.values.filter { $0.on == .subject(funda.subject, 12) && $0.shown }.allSatisfy { $0.x + $0.width <= least.subject - Grid.gap + 3 })
-    s.unfold(.subject("Ethics", 12)); says("an unfolded subject says it too", sheet(s).row(.subject("Ethics", 12))!.says, "Reflection paper, not added yet"); s.unfold(.subject("Ethics", 12))
+    s.unfold(.subject("Ethics", 12)); says("an unfolded subject says it too", sheet(s).row(.subject("Ethics", 12))!.says, "reflection paper, not added yet"); s.unfold(.subject("Ethics", 12))
     var moved = funda; moved.due = t.adding(20); s.batch = [moved]; expect("a change is not something to add", !sheet(s).rows.contains { ($0.rest + $0.subject).contains("not added") } && sheet(s).row(.semester(12))?.says == "14 to do")
     s.batch = []; expect("without a list the page is as before", sheet(s) == first)
 
