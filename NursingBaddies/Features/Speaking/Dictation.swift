@@ -359,7 +359,7 @@ extension Store {
     private struct Reading { var ramble: Ramble, base: Tally.Base?, orderly: [Int] = [], counts: [String: Tally.Count] = [:], wording = (heard: "", shown: "") }
     private func reader(_ h: Heard, open: Bool) -> () -> Reading {
         // A subject that was renamed while she speaks still answers to its old name
-        let reused = renamed.contains { n in terms.contains { $0.id == n.term && $0.subjects.contains { $0.name.lowercased() == n.from.lowercased() } } }
+        let reused = renamed.contains { n in self.terms.contains { $0.id == n.term && $0.subjects.contains { $0.name.lowercased() == n.from.lowercased() } } }
         let terms = Store.alsoCalled(terms, renamed), words = renamed.isEmpty ? vocabulary : Vocabulary(terms, items, lessons), day = today, planner = opened, tally = tally, all = h.whole
         return {
             var counts = tally.counts, wording = tally.wording; let start = tally.start?.place(in: all) ?? 0

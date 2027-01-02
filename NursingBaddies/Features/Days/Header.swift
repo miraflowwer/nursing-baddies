@@ -37,6 +37,15 @@ struct Header: View {
                 if let t = store.toast {
                     HStack(spacing: 12) { Text(t.text).foregroundStyle(Color.soft).lineLimit(1).truncationMode(.middle); if t.undo { Button("Undo") { store.undo() }.buttonStyle(Quiet(strong: true)).help("Undo (\u{2318}Z)") } }.font(.system(size: Grid.small)).id(t.id).transition(.handover)
                 }
+                let updates = Updates.shared
+                if updates.available {
+                    Button(updates.label) { updates.install() }
+                        .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small)
+                        .monospacedDigit().disabled(!updates.safe)
+                        .help(updates.safe ? "Download the update and restart" : "Finish editing to update")
+                } else if let status = updates.status {
+                    says(status)
+                }
                 ForEach(Page.allCases, id: \.self) { p in
                     Button(p.rawValue) { store.show(p) }.buttonStyle(Quiet(current: store.page == p)).font(.system(size: Grid.text)).fixedSize().help("\(p.rawValue) (\u{2318}\(p.key))").accessibilityAddTraits(store.page == p ? .isSelected : [])
                 }
