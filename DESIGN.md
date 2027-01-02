@@ -26,6 +26,7 @@ colors:
   bow-pink-dark: "#FF8DC3"
   bow-pink-strong: "#B02A6E"
   bow-pink-strong-dark: "#FFA9D2"
+  menu-bow: "#F0609F"
 typography:
   writing:
     fontFamily: "SF Pro, -apple-system, system-ui, sans-serif"
@@ -369,9 +370,22 @@ Three levels in three directions: years across, semesters down, subjects as line
 - **Semesters:** only those of the shown year, named without it, the newest first. One is listed at a time, its name at 20 over its subjects, with "14 to do" beside it. The others are single lines above or below it that open in place, with finished work at 62 percent. A line offers the next semester, as long as it belongs to the shown year. A year without anything says "Not started".
 - **Subjects:** a line names what waits on the front sheet: "Reflection paper, not added yet". The last one is "Add a subject".
 
+### Menu bar icon
+
+The app's bow, redrawn 21 by 16 with wider gaps around the knot, always in one pink (`menu-bow`) that reaches 3:1 on light and on dark wallpapers. Beside it stands the number of deadlines that are late or due today, in the menu bar's own text color, and nothing when there are none. While the app listens, a pink microphone takes its place. VoiceOver says "Nursing Baddies, three due".
+
 ### Menu bar window
 
-A small planner, 400 wide: a writing line with its microphone, the pink rule with Today, up to six deadlines, then a hairline with Start early and up to five, and a hairline with "After that" and the next three. The microphone opens the large window, because her words need the large line.
+A small planner, 400 wide, in this order:
+
+- **Writing line** with its microphone and the pink rule. Under it stands what Return will add. The microphone opens the large window, because her words need the large line.
+- **Late**, only when something is, each row with its date.
+- **Today**, or one sentence: "Nothing is due today. Next is Monday, with four."
+- **The next days**, one heading each, such as "Monday, January 4" with "in two days" at the right end, until about eight rows are filled. What does not fit is "and three more", which opens that day in the planner. "And one more" is never said, because the deadline itself takes the same row.
+- **Also in progress**, up to three started deadlines that no heading above holds.
+- **The bottom line**: "Open planner" and how many more there are. After a change it says what happened, such as "Quiz is done", with Undo. New deadlines that wait come first: "Look over the two new deadlines".
+
+A row has its circle, its title, and in soft the subject in her short name, the time, and "high priority" in words. When both do not fit on one row, the soft words go under the title. The arrow keys go through the rows, Space finishes one, Return opens it in the planner, and a right click offers every change.
 
 ### App icon
 
