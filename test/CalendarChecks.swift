@@ -28,7 +28,7 @@ func checkCalendar() {
     expect("two titles and how many more", p.lines.count == 2 && w.more[1] == "and four more"); expect("a week without work is 40 high", p.row(.week(day(2027, 1, 10)))!.height == 40)
     s.items = Array(crowd.prefix(3)); p = sheet(s); expect("three titles fit", p.lines.count == 3 && p.row(.week(day(2027, 1, 3)))!.more.allSatisfy(\.isEmpty))
     s.items = crowd; s.choose(d); p = sheet(s); w = p.row(.week(day(2027, 1, 3)))!
-    expect("a day opens right under its week", p.row(.day(d))!.y == w.y + w.height && p.row(.day(d))!.form == .open && p.lines.count == 6 && p.lines.values.allSatisfy { $0.form == .full } && w.under[1].split(separator: " ").count == 2)
+    expect("a day opens right under its week", p.row(.day(d))!.y == w.y + w.height && p.row(.day(d))!.form == .band && p.lines.count == 6 && p.lines.values.allSatisfy { $0.form == .full } && w.under[1].split(separator: " ").count == 2)
     s.choose(d); expect("and folds again", s.unfolded == nil)
     s.choose(day(2027, 1, 6)); p = sheet(s); expect("an empty day opens too", p.row(.day(day(2027, 1, 6)))?.says == "Nothing is due"); s.unfolded = nil
     s.unfolded = .day(day(2027, 3, 9)); expect("a day opened from elsewhere is in sight", sheet(s).row(.day(day(2027, 3, 9))) != nil && sheet(s).row(.span)?.name == "March 2027"); s.unfolded = nil
@@ -39,7 +39,7 @@ func checkCalendar() {
         expect("\(page) turns there and back from \(on?.says(Work.stamp) ?? "today")", there.slots != was.slots || there.lines != was.lines || there.rows != was.rows); expect("\(page) is back at \(on?.says(Work.stamp) ?? "today")", back == was)
     } }
     let turn = store(.month, nil, []); turn.turnSpan(true); says("the month after December", sheet(turn).row(.span)?.name, "January 2027"); says("its neighbours", sheet(turn).row(.span)?.under.joined(separator: " "), "December February")
-    let over = store(.week, nil, [made("Hand in", day(2027, 1, 2))]); p = sheet(over); let big = p.rows.filter { !$0.quiet && $0.id != .span }
+    let over = store(.week, nil, [made("Hand in", day(2027, 1, 2))]); p = sheet(over); let big = p.rows.filter { !$0.quiet && $0.id != .span && $0.id != .totals }
     expect("the week over New Year holds both years", big.map(\.id) == [.week(day(2026, 12, 27))] && p.lines.values.first?.on == .day(day(2027, 1, 2)) && big[0].height > 160 && p.rows.filter(\.quiet).allSatisfy { $0.height == 28 })
     over.choose(day(2026, 12, 8)); expect("a click opens another week", over.unfolded == nil && sheet(over).row(.week(day(2026, 12, 6)))?.quiet == false)
     let edge = store(.week, day(2027, 1, 12), []); edge.choose(day(2026, 12, 28)); says("its first week keeps the month", sheet(edge).row(.span)?.name, "January 2027")

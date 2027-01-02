@@ -15,56 +15,52 @@ extension Store {
         withAnimation(Motion.step) { year = y; unfolded = nil; open = nil; cursor = nil }
     }
 
-    // Years across, the semesters of the shown one below each other, and the subjects of one of them
+    // The shown semester as a table with a band for each subject. Under it stand the other semesters and the years, as the sheets of a workbook stand under its cells.
     func subjects(_ c: inout Compositor, _ ghosts: [Work]) {
         let all = ghosts + items.filter { !isNew($0.id) }.map { settling[$0.id] ?? $0 }, fresh = c.fresh, year = shownYear, shown = semester, taught = shelves.filter { $0.year == year }
-        let known = Set(items.map(\.id)), waiting = batch.filter { !known.contains($0.id) }
-        c.y += c.g.inset; c.years(Row(id: .years, name: Term.yearName(year), under: years.map(Term.yearName)))
+        let known = Set(items.map(\.id)), waiting = batch.filter { !known.contains($0.id) }, sieve = sifting
         // A line being typed for a semester that is not listed stands above those that are, and says where it goes
         let away = Dictionary(grouping: ghosts.filter { $0.term != shown || !taught.contains { $0.id == shown } }) { Place.subject($0.subject, $0.term) }.values.sorted { ($0[0].term, $0[0].subject) < ($1[0].term, $1[0].subject) }
-        for works in away {
-            let w = works[0]; c.fold(Row(id: .subject(w.subject, w.term), name: w.subject.isEmpty ? "No subject" : w.subject, taking: true, subject: w.term / 10 == year ? Term.partName(w.term) : Term.name(w.term), due: w.due.map(when) ?? ""), works)
-        }
-        if !away.isEmpty { c.y += 26 }
-        for t in taught.reversed() {
-            let mine = all.filter { $0.term == t.id }, whole = items.filter { $0.term == t.id }, left = whole.filter { !$0.done }.count
-            let state = whole.isEmpty ? "Nothing written down yet" : left == 0 ? whole.count == 1 ? "1 finished" : "All \(whole.count) finished" : "\(left) to do"
-            guard t.id == shown else {
-                c.fold(Row(id: .semester(t.id), name: Term.partName(t.id), quiet: left == 0, rest: state), []); if t.id > shown { c.y += 26 }
-                continue
-            }
-            // An empty semester has the word that removes it in this place
-            c.head(Row(id: .semester(t.id), name: Term.partName(t.id), says: holds(t.id) ? state : "", saysAt: Grid.head))
-            let named = t.subjects.map(\.name), nameless = (mine + waiting).contains { $0.term == t.id && $0.subject.isEmpty }
+        if let t = taught.first(where: { $0.id == shown }) {
+            opening(&c, .subject); typed()
+            let mine = all.filter { $0.term == t.id }, named = t.subjects.map(\.name), nameless = (mine + waiting).contains { $0.term == t.id && $0.subject.isEmpty }
             for name in named + (nameless ? [""] : []) {
-                let works = mine.filter { $0.subject == name }, todo = works.filter { !$0.done }.sorted(by: Store.sooner), done = works.filter(\.done).sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+                let works = mine.filter { $0.subject == name }, todo = works.filter { !$0.done && (fresh.contains($0.id) || passes($0, sieve)) }.sorted(by: Store.sooner), done = works.filter(\.done).sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
                 let new = waiting.filter { $0.term == t.id && $0.subject == name }
+                if sieve != nil, todo.isEmpty, new.isEmpty { continue }
                 var r = Row(id: .subject(name, t.id), name: name.isEmpty ? "No subject" : name); r.quiet = todo.isEmpty && new.isEmpty; r.taking = works.contains { fresh.contains($0.id) }
-                if unfolded == r.id { r.says = new.isEmpty ? works.isEmpty ? "Nothing written down yet" : "" : unadded(new); c.open(r, todo + done) }
-                else {
-                    r.due = todo.first.flatMap { $0.due.map(when) } ?? ""
-                    // What waits stands beside the titles, or in their place when there are none
-                    if !new.isEmpty {
-                        if works.isEmpty { r.rest = unadded(new, c.g.due - Grid.gap - c.g.title) } else { r.spoken = "\(r.name). \(unadded(new))"; r.subject = unadded(new, (r.due.isEmpty ? c.g.right : c.g.due - Grid.gap) - c.g.subject) }
-                    }
-                    c.fold(r, todo.isEmpty ? done : todo.filter { fresh.contains($0.id) } + todo.filter { !fresh.contains($0.id) }, to: new.isEmpty || works.isEmpty ? c.g.due : nil)
-                }
+                r.detail = [todo.isEmpty ? done.isEmpty && new.isEmpty ? "Nothing due" : "" : "\(todo.count) to do", new.isEmpty ? "" : unadded(new, c.g.right - c.g.left - Ruler.width(r.name, Grid.folded) - Compositor.beside)].filter { !$0.isEmpty }.joined(separator: ", ").raised
+                // The filter is about open work, so finished work waits until it is taken off
+                if !done.isEmpty, sieve == nil { r.rest = "\(done.count) finished" }
+                c.band(r, todo + (unfolded == r.id && sieve == nil ? done : []), .subject)
             }
-            let adding = Row(id: .adding(t.id), name: "Add a subject", quiet: true); if unfolded == adding.id { c.open(adding, []) } else { c.fold(adding, []) }
-            c.y += 26
+            if sieve == nil { let adding = Row(id: .adding(t.id), name: "Add a subject", quiet: true); if unfolded == adding.id { c.open(adding) } else { c.fold(adding, []) } }
+            c.y += Compositor.between
+        } else { c.y += c.g.inset; typed() }
+        func typed() {
+            for works in away {
+                let w = works[0]; c.band(Row(id: .subject(w.subject, w.term), name: w.subject.isEmpty ? "No subject" : w.subject, taking: true, detail: w.term / 10 == year ? Term.partName(w.term) : Term.name(w.term)), works, .list)
+            }
+        }
+        c.years(Row(id: .years, name: Term.yearName(year), under: years.map(Term.yearName)))
+        for t in taught.reversed() where t.id != shown {
+            let whole = items.filter { $0.term == t.id }, left = whole.filter { !$0.done }.count
+            c.fold(Row(id: .semester(t.id), name: Term.partName(t.id), quiet: left == 0, rest: whole.isEmpty ? "Nothing written down yet" : left == 0 ? "All \(whole.count) finished" : "\(left) to do"), [])
         }
         let next = latest(in: year).map(Term.after) ?? year * 10 + 1
-        if case .next(let id) = unfolded { c.open(Row(id: .next(id), name: Term.partName(id), spoken: Term.name(id)), []) }
+        if case .next(let id) = unfolded { c.open(Row(id: .next(id), name: Term.partName(id), spoken: Term.name(id))) }
         else if next / 10 == year, !taught.contains(where: { $0.id == next }) { c.fold(Row(id: .next(next), name: "Start \(Term.partName(next))", quiet: true, rest: taught.isEmpty ? "Not started" : "", spoken: "Start \(Term.name(next))"), []) }
     }
     // "Reflection paper and two more, not added yet". Without the room for a name only their number is said.
     func unadded(_ new: [Work], _ room: CGFloat = .infinity) -> String {
         let end = "not added yet", said = "\(new[0].heading)\(new.count > 1 ? " and \(spelled(new.count - 1)) more" : ""), \(end)"
-        return Ruler.width(said, Grid.text) <= room ? said : "\(spelled(new.count).raised) \(end)"
+        return Ruler.width(said, Grid.text) <= room ? said : "\(spelled(new.count)) \(end)"
     }
 }
 
 extension Compositor {
+    // Between the table and the years, and what stands beside the name on a band: the counts and its commands
+    static let between: CGFloat = 28, beside: CGFloat = 340
     // The rule under the shown year lies this far below its name
     static let ruled: CGFloat = 9
     mutating func years(_ line: Row) { var r = line; r.form = .years; r.y = y; r.base = Grid.head; r.height = 56; r.spoken = r.name; p.put(r); y += r.height }

@@ -20,7 +20,6 @@ extension Spot {
     // On the Week page the title in a day is larger, and there its place is always higher than a row of the month
     var large: Bool { form == .cell && height > Weeks.row }
     var type: CGFloat { large ? Grid.folded : size }
-    var leading: CGFloat { form == .cell ? Grid.step : Grid.leading }
 }
 
 extension Plan {
@@ -94,6 +93,7 @@ extension Store {
     // The name of the month, what has no day or is being typed for one out of sight, and the names of the days
     private func top(_ c: inout Compositor, _ ghosts: [Work], _ month: Date, _ seen: Range<Date>, _ beside: [String]) -> [Date?: [Work]] {
         let fresh = c.fresh, groups = Dictionary(grouping: ghosts + written) { $0.due }.mapValues { $0.sorted { a, b in fresh.contains(a.id) != fresh.contains(b.id) ? fresh.contains(a.id) : Store.sooner(a, b) } }
+        line(&c)
         var r = Row(id: .span, form: .week, name: month.says("MMMM yyyy"), under: beside); r.y = c.y; r.height = 44; r.base = 30; r.spoken = r.name
         c.p.put(r); let at = c.p.rows.count - 1; c.y += r.height
         if let works = groups[nil] { side(&c, line(.undated), works) }
@@ -102,7 +102,7 @@ extension Store {
         return groups
     }
     private func side(_ c: inout Compositor, _ line: Row, _ works: [Work]) {
-        var r = line; r.taking = works.contains { c.fresh.contains($0.id) }; if unfolded == r.id { return c.open(r, works) }
+        var r = line; r.taking = works.contains { c.fresh.contains($0.id) }; if unfolded == r.id { return c.band(r, works, .day) }
         if r.taking { r.subject = understood(works[0]) } else if works.count == 1 { r.subject = works[0].course; r.due = works[0].time }
         c.fold(r, works)
     }
@@ -142,6 +142,6 @@ extension Store {
             }
         }
         c.y += r.height
-        if let d = opened { let works = groups[d] ?? []; var o = line(.day(d)); o.taking = works.contains { c.fresh.contains($0.id) }; if works.isEmpty { o.says = "Nothing is due" }; c.open(o, works) }
+        if let d = opened { let works = groups[d] ?? []; var o = line(.day(d)); o.taking = works.contains { c.fresh.contains($0.id) }; if works.isEmpty { o.says = "Nothing is due" }; c.band(o, works, .day) }
     }
 }

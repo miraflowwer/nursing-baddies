@@ -11,7 +11,7 @@ struct Root: View {
             let grid = Grid(width: max(g.size.width, 400), height: g.size.height, lift: lift), typed = store.typed(store.heard), plan = store.plan(grid, typed, tall: tall)
             ZStack(alignment: .topLeading) {
                 Color.page
-                Group { Sheet(grid: grid, plan: plan, typed: typed, tall: $tall); Header(grid: grid, stops: plan.stops, lift: $lift) }.environment(\.under) { plan.place(at: $0) }.disabled(store.viewing != nil).accessibilityHidden(store.viewing != nil)
+                Group { Sheet(grid: grid, plan: plan, typed: typed, tall: $tall); Header(grid: grid, stops: plan.stops, lift: $lift) }.disabled(store.viewing != nil).accessibilityHidden(store.viewing != nil)
                 if let a = store.attachment(store.viewing) { Viewer(a: a, grid: grid).id(a.id).transition(.handover) }
             }
         }

@@ -17,12 +17,12 @@ func checkWording() {
 
     // A changed deadline without a type or a time
     var old = quiz; old.type = ""; old.time = ""; var new = old; new.due = today.adding(5); let list = store([old]); list.batch = [new]
-    says("a changed line begins with a capital", list.cells(new, on: .new, .full).kind, "High priority")
+    says("a changed line begins with a capital", String(list.cells(new, on: .new, .list).remark.prefix(1)), String(list.cells(new, on: .new, .list).remark.prefix(1)).uppercased())
 
     func finished(_ n: Int) -> String? {
-        let s = store((0..<n).map { _ in var w = quiz; w.id = UUID(); w.status = "Finished"; w.doneOn = today; return w }); s.show(.home); return sheet(s).row(.semester(12))?.says
+        let s = store((0..<n).map { _ in var w = quiz; w.id = UUID(); w.status = "Finished"; w.doneOn = today; return w }); s.show(.home); return sheet(s).row(.semester(12))?.spoken
     }
     says("one finished deadline is not all of them", finished(1), "1 finished"); says("two are", finished(2), "All 2 finished")
     let late = store((1...3).map { var w = quiz; w.id = UUID(); w.due = today.adding(-$0); return w })
-    says("late work is said like the other lines there", late.aside(.today), "Three are past their date")
+    says("late work is said like the other lines there", { late.show(.days); return sheet(late).row(.today)?.says }(), "Three are past their date")
 }

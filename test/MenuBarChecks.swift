@@ -16,7 +16,7 @@ func checkMenuBar() {
     let s = store([work("Quiz", monday, priority: "Very High", time: "9:00 AM"), work("Form", yesterday), work("Report", now), work("Essay", wednesday), work("Diary", nil, "In Progress"), work("Someday", nil)]), g = Glance(s)
     says("menu bar: late, today, the days, started work", shape(s), "Late 1 | Today 1 | Monday, January 4 1 | Wednesday, January 6 1 | Also in progress 1")
     expect("menu bar: the number is late and today, the rest is counted", g.due == 2 && g.rest == 1)
-    says("menu bar: a row leaves its date to the heading", s.aside(s.items[0], in: .day(monday)), "Funda, 9:00 AM, very high priority")
+    says("menu bar: a row leaves its date to the heading", s.aside(s.items[0], in: .day(monday)), "Funda, 9:00 AM")
     says("menu bar: late work says its date", s.aside(s.items[1], in: .late), "Funda, Jan 1")
     says("menu bar: started work without a date", s.aside(s.items[4], in: .begun), "Funda, No date")
     expect("menu bar: how far away a day is", s.distance(.day(monday)) == "in two days" && s.distance(.day(now.adding(1))) == "tomorrow")

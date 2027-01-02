@@ -1,6 +1,6 @@
 ---
 name: Nursing Baddies
-description: A native Mac deadline planner of ruled lines that fold, with one front sheet for what is new.
+description: A native Mac deadline planner: one table in tinted bands, with its totals above it and one front sheet for what is new.
 colors:
   page: "#FDFDFD"
   page-dark: "#19191B"
@@ -27,6 +27,30 @@ colors:
   bow-pink-strong: "#B02A6E"
   bow-pink-strong-dark: "#FFA9D2"
   menu-bow: "#F0609F"
+  band: "#FBE8F0"
+  band-dark: "#38242E"
+  band-soft: "#5B4A52"
+  band-soft-dark: "#DBC1CC"
+  band-line: "#F3D5E2"
+  band-line-dark: "#4B303D"
+  headings: "#FDF6F9"
+  headings-dark: "#211C1F"
+  pill-high: "#F9D3CF"
+  pill-high-dark: "#5A2722"
+  pill-high-text: "#8E241C"
+  pill-high-text-dark: "#FFCAC4"
+  pill-medium: "#FBE5A9"
+  pill-medium-dark: "#51400F"
+  pill-medium-text: "#634700"
+  pill-medium-text-dark: "#FFE19A"
+  pill-low: "#D7EBC6"
+  pill-low-dark: "#29461F"
+  pill-low-text: "#2B5A2A"
+  pill-low-text-dark: "#C6E9B6"
+  pill-calm: "#ECECEF"
+  pill-calm-dark: "#2F2F35"
+  pill-calm-text: "#3C3C41"
+  pill-calm-text-dark: "#D2D2D8"
 typography:
   writing:
     fontFamily: "SF Pro, -apple-system, system-ui, sans-serif"
@@ -81,7 +105,7 @@ rounded:
   day: "13px"
   circle: "50%"
 spacing:
-  margin: "96px"
+  margin: "40px"
   bar: "52px"
   header: "124px"
   fold: "46px"
@@ -90,8 +114,9 @@ spacing:
   hang: "28px"
   column-gap: "16px"
   commands: "18px"
-  island-around: "40px"
-  island-between: "32px"
+  band: "30px"
+  headings: "28px"
+  totals-line: "30px"
   front-lip: "20px"
   front-behind: "28px"
 components:
@@ -119,12 +144,12 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.title-folded}"
     height: "46px"
-  open-number:
+  total:
     textColor: "{colors.ink}"
     typography: "{typography.number}"
   deadline-title:
     textColor: "{colors.ink}"
-    typography: "{typography.title}"
+    typography: "{typography.title-folded}"
   fact:
     textColor: "{colors.soft}"
     typography: "{typography.text}"
@@ -156,10 +181,16 @@ components:
   planner-behind:
     backgroundColor: "{colors.back}"
     textColor: "{colors.ink}"
-  island-row:
+  band:
+    backgroundColor: "{colors.band}"
     textColor: "{colors.ink}"
     typography: "{typography.title-folded}"
     height: "30px"
+  pill:
+    backgroundColor: "{colors.pill-calm}"
+    textColor: "{colors.pill-calm-text}"
+    typography: "{typography.small}"
+    height: "21px"
   carried-title:
     backgroundColor: "{colors.page}"
     textColor: "{colors.ink}"
@@ -182,22 +213,22 @@ components:
 
 ## Overview
 
-**Creative North Star: "The planner that folds"**
+**Creative North Star: "Her sheet, kept in order"**
 
-On screen the app calls itself "your planner". It is a page of ruled lines. Every day, or every subject, is one line of it, and one line is open at a time: on Days that is today, until she opens another. The line that opens pushes the others down and the one that was open folds. There are no panels, cards or second windows to keep track of. The planner hangs from the line she writes on or speaks to, which is the largest thing in the window. Only what is new lies in front of it, on one front sheet, until she decides about it.
+On screen the app calls itself "your planner". It is one table with the columns she already knows from her Google Sheet: class, type, description, priority, status, date, time, days left and notes. A tinted band names a subject on Home and a day on Days, and its deadlines stand right under it. Above the table stand the totals, and each of them is a filter. The planner hangs from the line she writes on or speaks to, which is the largest thing in the window. Only what is new lies in front of it, on one front sheet, until she decides about it.
 
-Dieter Rams supplies the order: nothing without a job, five columns that never move, words in place of symbols. The Mac supplies the material: San Francisco type, system menus and buttons, light and dark. The planner has rules and columns, and nothing that imitates paper or a machine.
+Dieter Rams supplies the order: nothing without a job, columns that do not move, a word with every color. The Mac supplies the material: San Francisco type, system menus and buttons, light and dark. Nothing imitates paper or a machine.
 
 **Key Characteristics:**
 
-- Four pages: Home, Days, Week and Month. One line for each day or subject, one line open.
-- Five fixed columns: number, name, title, subject, date. Only years, islands and weeks divide the width in their own way.
+- Four pages: Home, Days, Week and Month. Home comes first.
+- The same table on Home and Days, in bands by subject or by day.
+- Totals above the table: bars for types and priorities, a ring for the status. A click filters.
+- Facts are changed where they stand: a pill opens its choices, a date opens the month.
 - One front sheet for what is new, with a quiet planner behind it.
 - One large line to write on or speak to, above everything else.
 - System type in one weight, with few sizes.
-- Gray neutrals, and one pink that marks a place.
-- Status, priority and lateness written as words.
-- A deadline travels between its folded and its open place. It is never swapped for another view.
+- Gray neutrals, one pink that marks a place, and red, yellow and green that only ever stand behind a word.
 
 ## Colors
 
@@ -205,20 +236,26 @@ Near-neutral grays with a trace of blue, and the pink of the app's own bow. Each
 
 ### Primary
 
-- **Bow Pink** (`bow-pink`): the rule under the writing line, the caret, the microphone while it listens or is under the pointer, the underline of words the writing line has understood, the circle of a typed deadline that is about to be added, and the rule of a line, an island or a day that is about to take one. It reaches 3.95:1 on the light page and 8.23:1 on the dark one, which is enough for a rule or a caret and too little for text.
+- **Bow Pink** (`bow-pink`): the rule under the writing line, the caret, the microphone while it listens or is under the pointer, the underline of words the writing line has understood, the circle of a typed deadline that is about to be added, and the rule of a line, a band or a day that is about to take one. It reaches 3.95:1 on the light page and 8.23:1 on the dark one, which is enough for a rule or a caret and too little for text.
 
 ### Neutral
 
 - **Page** (`page`): the window, the front sheet, the menu bar window, an open file's surroundings and the plate under a carried title.
 - **Back** (`back`): the planner while the front sheet lies before it, a little darker than the page.
-- **Ink** (`ink`): titles, notes, numbers, commands, the rule of an open line further down, of an island and under the shown year, and the button that adds. 17.3:1 in light, 15.4:1 in dark. Finished titles are ink at 62 percent.
-- **Soft** (`soft`): names of folded days and of weeks, subjects, dates, hints and the reason a deadline is under Today or Start early. 5.4:1 in light, 6.5:1 in dark.
+- **Ink** (`ink`): titles, notes, numbers, commands, the rule of an open line further down and under the shown year, and the button that adds. 17.3:1 in light, 15.4:1 in dark. Finished titles are ink at 62 percent.
+- **Soft** (`soft`): names of columns, days left, hints and the reason a deadline is under Today or Start early. 5.4:1 in light, 6.5:1 in dark.
 - **Hair** (`hair`): the rule between two lines.
 - **Line** (`line`): the underline of words that can be changed, the rule of the line under the pointer or the caret, and the edge of the front sheet.
 
+### Table
+
+- **Band** (`band`): the line that names a subject or a day, a pale version of the bow. Words beside the name are `band-soft`, 7:1 or more, and a 1 point `band-line` closes it. **Headings** is the same tint at a third of its strength.
+- **Pills** keep the colors of her sheet, calmer: red for Very High and High, yellow for Medium, green for Low, Very Low and In Progress, gray for everything else, including Not Started. The word on a pill reaches 4.5:1, and 7:1 with Increase Contrast. A check in `test/TableChecks.swift` holds that.
+- **Bars and ring** use a stronger tone of the same colors. Types have no color of their own, so their bars are slate. So is On Hold in the ring.
+
 **The Here Rule.** Pink says where something happens: the line she writes on, the caret, the open microphone, or the line that is about to take a deadline. On the front sheet the caret stands before the deadline her words are about, and nothing else there is pink. It never says what kind of work something is, how urgent it is or how far along.
 
-**The Words Rule.** Status, priority and lateness are written out. No color, dot or symbol stands for them.
+**The Words Rule.** Status, priority and lateness are written out. A color may stand behind the word, never in its place, and no dot or symbol does. The only colors are those of her sheet, on pills and in the totals.
 
 ## Typography
 
@@ -227,13 +264,13 @@ Near-neutral grays with a trace of blue, and the pink of the app's own bow. Each
 | Size | Token | Used for |
 |---|---|---|
 | 42 | `writing` | the writing line, and her words while she speaks (30 in the smallest window, 22 in the menu bar window) |
-| 32 | `number` | the number of the open day (28 in the smallest window) |
+| 32 | `number` | how much is to do, on top of the page |
 | 20 | `semester` | the name of a semester, a year and a month, and what an unopened file says |
-| 19 | `number-folded` | the number of a folded day and of a day in a week |
-| 17 | `title` | the title of a deadline on an open line, in rows of 23 |
-| 15 | `title-folded` | titles on a folded line, in an island and in a day on Week, input fields |
+| 19 | `number-folded` | the number of a day in a week |
+| 17 | `title` | the name of an open line, such as a new semester |
+| 15 | `title-folded` | titles of deadlines, names on bands, titles in a day on Week, input fields |
 | 14 | `text` | names, subjects, dates, the names of the pages, the numbers of a week that is only a line |
-| 13 | `small` | notes, the second row of facts, commands, buttons, messages, titles in a day on Month |
+| 13 | `small` | notes, pills, names of columns, totals, commands, buttons, messages, titles in a day on Month |
 
 Letter spacing is zero up to 15 and closes evenly to -0.018em at 25 and above. Day numbers use fixed-width digits.
 
@@ -241,36 +278,27 @@ Letter spacing is zero up to 15 and closes evenly to -0.018em at 25 and above. D
 
 ## Layout
 
-The columns are decided by the width of the window and by nothing else, so a title stands in the same place on every line, folded or open, by day or by subject. Between 820 and 1200 points wide the measures change smoothly, without breakpoints. From 1432 the planner stays 1240 wide and centered.
+The columns are decided by the width of the window and by nothing else, so a fact stands in the same place in every band of a page. From 1320 the planner stays 1240 wide and centered, while the tint of a band runs across the whole window. Its margins are 28 in the smallest window and 40 from 1200 on.
 
-| Left edge of | 820 x 600 | 1200 x 760 | 1720 wide |
-|---|---|---|---|
-| number | 40 | 96 | 240 |
-| name | 106 | 176 | 320 |
-| title | 222 | 312 | 456 |
-| subject | 490 | 700 | 958 |
-| date | 685 | 942 | 1270 |
-| right margin | 780 | 1104 | 1480 |
-| one day of a week | 106 | 144 | 177 |
-
-- **On Home** there is no number, so the name of a subject starts at the left margin. The other columns stay. The years stand above them in equal places, at least four.
+- **Before the description** stand the circle, the class (78 on Home, 190 on Days, where it says the subject too) and the type (108). **After it** stand priority (88), status (104), date (92), time (64), days left (70) and notes. Columns are 12 apart. What a band already says has no column: Days has no date and no days left.
+- **The description** takes 62 percent of the room that is free, the notes the rest.
+- **Below 1080** the time and the notes lose their columns and stand under the description, and the columns are 10 apart.
+- **Bands** are 30 high, the headings of the columns 28. A row is as high as its words need: up to two rows of description (three below 1080) and three rows of notes. A hairline closes each row.
+- **Totals** are as high as their longest list of bars, in rows of 18 with 14 above and below. Once the table is scrolled they become one line of 30, which stays under the header together with the headings. Week and Month have only that line.
 - **Header:** 124 high (89 in the smallest window), solid, fixed. Its top row is 52 high and holds Home, Days, Week and Month. Under it the writing line starts at the number column, the microphone ends at the right margin, and the pink rule closes the header. A line that wraps pushes the planner down.
 - **Front sheet:** its edge lies 20 below the last thing on it, and the page behind starts 28 below the edge.
-- **Islands:** 40 of empty page above and below, rows of 30. The left one runs from the left margin to 32 before the subject column, the right one from there to the right margin, in every window size. Both are as high as the taller one. One alone takes the full width.
-- **Weeks:** seven equal columns between the margins, hairlines across only. On Month a week without work is 40 high, otherwise its titles stand 19 apart. On Week one week takes the height that is left, and the others are lines of 28. The name of a week on Days is a row of 36.
-- **Folded line:** 46 high (40 in the smallest window), one row of type.
-- **Open line:** 17 from its rule to the content (14 in the smallest window). Title rows are 23 apart, facts 20, notes 18.
-- **Closing ranks:** up to three deadlines on an open line stand 58 apart (54 in the smallest window). Each further one brings them all 2 points closer, down to 49, so the days after a full Today stay in sight.
-- **Circles** hang 28 left of the titles, between the name and the title column, so every title keeps its edge.
+- **Weeks:** seven equal columns between the margins, hairlines across only. On Month a week without work is 40 high, otherwise its titles stand 19 apart. On Week one week takes the height that is left, and the others are lines of 28.
+- **Folded line:** 46 high (40 in the smallest window), one row of type. Other semesters, "Add a subject" and the work without a day on Week and Month are such lines.
+- **Circles** hang 28 left of the class, at the left margin.
 - **Window:** it opens at 1200 x 800 and is never smaller than 820 x 600.
 
-**The Baseline Rule.** Number, name, title, subject and date of a line stand on one baseline. The large number of an open day is the exception: it lines up with the top of the capitals beside it. In an open deadline the commands and the reason share a baseline as well.
+**The Baseline Rule.** The first words of every column in a row stand on one baseline, and pills are centered on the capitals of that line.
 
-**The One Open Line Rule.** One line is open, and at most one deadline on it. Opening the next closes the last.
+**The One Open Row Rule.** At most one deadline is open. Opening the next closes the last.
+
+**The One Table Rule.** Home and Days are the same table in another order. A new page never brings a third layout for a list of deadlines.
 
 **The One Front Sheet Rule.** What is new and not added yet lies in front of the planner, on one sheet with its own edge. There is never a second one. Behind the edge the planner stays where it was, quiet, and comes back to full strength when she turns to it.
-
-**The Island Rule.** A short list that is not a line of the page is an island. It hangs from its own ink rule and has empty page around it. It gets no box, no fill and no frame.
 
 **The Two Buttons Rule.** Where a decision is due, and only there, stand two real buttons: what Return does, and the way out. Each says in words what it does and to how many deadlines. Everything else stays a word.
 
@@ -280,9 +308,10 @@ The planner is flat. Order comes from rules and distance. Two things cast a shad
 
 ## Shapes
 
-- **Rules:** straight, across the whole page. 1 point between lines and at the edge of the front sheet, 2 points under the writing line, on top of the open line and of a line about to take a deadline. An island has a 2 point rule as wide as itself. The shown year has one as wide as its name, and the number of today or of a day about to take a deadline has one as wide as the number. The one under the writing line moves with her voice while the microphone is open, up to 8 points from its place.
+- **Rules:** straight, across the whole page. 1 point between lines and at the edge of the front sheet, 2 points under the writing line, on top of the open line and of a line about to take a deadline. The shown year has one as wide as its name, and the number of today or of a day about to take a deadline has one as wide as the number. The one under the writing line moves with her voice while the microphone is open, up to 8 points from its place.
 - **Circle:** 18 across with a 1.3 line, empty or filled with a check. Nothing in between.
-- **Capsule:** only behind the chosen day in the small month that changes a date, 30 by 26.
+- **Capsule:** the pills, 21 high, and the chosen day in the small month that changes a date, 30 by 26.
+- **Band:** a tint from edge to edge of the window, with square corners.
 - **Plate:** only under a carried title, with corners of 9.
 - **Button:** the system's own shape, only for the two on the front sheet.
 
@@ -304,45 +333,50 @@ While it listens, her words run along the writing line and its rule moves with h
 
 What she says or pastes lies in front of the planner, right under the writing line, on a sheet that ends with its own edge. It is named New, or Changes when nothing on it is new, and under the name stands "not in your planner yet". There is no number, because "4 New" looked like a date.
 
-- **Its deadlines** stand in the columns of an open line, each with its note. They have no circles, because a circle means done. "Remove" appears at the right end of the row under the pointer or the caret. Each one can be opened and corrected first.
+- **Its deadlines** stand in the same columns, without days left, each with its note under it. They have no circles, because a circle means done. "Remove" appears at the right end of the row under the pointer or the caret. Each one can be opened and corrected first.
 - **Missing facts** are asked for where they belong: "Subject?" and "Day?", soft and underlined. A click offers the choices.
-- **A change** to a deadline of the planner says what it was, such as "Was Jan 14". One that is to be deleted has its title struck through, "will be deleted" in the date column, and "Keep it" in place of "Remove".
+- **A change** to a deadline of the planner says what it was, such as "Was Jan 14". One that is to be deleted has its title struck through, "Will be deleted" under it, and "Keep it" in place of "Remove".
 - **While she speaks** the caret stands before the deadline her words are about. Under the list stands a question, such as "Which quiz? The one on Monday or the one on Tuesday?", or else what was understood last, with an underlined Undo.
 - **Under that,** small and soft, stand the deadlines that are "Already in your planner" and, once she has stopped, the sentences that were "Not used", so nothing she said disappears without a word.
 - **When she has stopped,** two buttons follow: "Add all four to my planner", filled with ink, and "Throw all four away". One deadline is "it", two are "both". A mixed list says "Add three, change one, delete one" and "Throw the list away". Under them one soft sentence says where the new ones go, such as "Each one goes to its own day." Return adds the list, Shift-Command-Delete throws it away, and Undo brings it back.
-- **The planner behind it** is quiet. On Days all its lines are folded, and Start early and No day yet take one row each. The pointer over it, or opening something in it, brings it back to full strength.
+- **The planner behind it** is quiet. The pointer over it, or opening something in it, brings it back to full strength.
 
 ### Home, Days, Week and Month
 
 Four words at the top right. The current one is ink, the others soft. The same slot holds the promise while she types, speaks or carries, and the last change with an underlined Undo.
 
-### Lines
+### Totals
 
-- **Folded:** number, name, titles, subject, date on one row. Titles that do not fit are counted in words: "and two more". When all its deadlines share a subject it is named, otherwise the line says how many there are.
-- **Under the pointer or caret:** its rule goes from hair to line, and its soft words to ink.
-- **Open:** a 2 point ink rule, drawn from the left. The first line of the page has none, because it hangs from the pink rule of the header. The day number grows to 32, with the weekday and month in two small rows beside it.
-- **About to take a deadline:** a pink rule, whatever the line is.
-- **Empty subject:** its name in soft, on a line of the usual height.
-- **Name of a week:** "This week", "Next week" or "January 18 to 24" in soft, above the days of that week. On Days a week goes from Monday to Sunday.
+- **On the left** how many are to do, in 32, and where they pile up: "Five are due Monday." On Home the name of the semester stands under it and opens a menu of all semesters.
+- **Bars** for types and for priorities, with the number beside each bar, no axis. Types are in the order of their count, work without one last as "No type". Priorities go from Very High to Very Low.
+- **Ring** for the status, with its words and numbers beside it. Each group adds up to the whole.
+- **A click filters** the table, on every page. The others fade to 40 percent, and the left side says "Only high priority" with "Show all". A second click or Escape takes the filter off. Once nothing matches, the filter rests, so a page is never empty because of it.
+- **When all is done** the totals are one sentence: "All 30 finished".
 
-### Islands
+### Bands
 
-Two short lists under Today. Each hangs from its own rule, with its name in 14 under it.
+- **A band** says its name, then in `band-soft` how many are to do, or which day it is: "January 4, in 4 days".
+- **Finished work** is counted in its band as "4 finished". A click opens it under the rest, at 62 percent, and folds it again.
+- **Add** at the right end opens one blank row in that band. What she writes there gets the subject or the day of the band. Return keeps it and leaves the row open for the next one, Escape closes it. There are no standing empty rows.
+- **Rename** appears under the pointer, and Remove as long as nothing was ever written down for the subject.
+- **About to take a deadline:** its rule turns pink.
+- **Today** is always the first band of Days. When nothing is due it says so. Under that one sentence names what can be started early, soonest first: "Start early: Manual Interview Form, Quiz and two more". A name leads to its row.
+- **No day yet** is the last band of work, with a rough date such as "Possible January" under the title. **Done today** comes after it.
 
-- **Start early** names work that is not due yet but close enough to begin, or in progress, the soonest first: five, then "and three more". These are short copies with a circle, a title and a date, because the deadline itself stands on its day. The circle ticks the deadline, and a click goes to its day and opens it there.
-- **No day yet** holds the deadlines themselves, with their subject where there is room and a rough date such as "Possible January". Under them it says "Drag one onto a day, or click it". A click on its name unfolds it to a line of the full width.
-- An empty island is not shown.
+### Folding lines
+
+Other semesters, "Add a subject" and the next semester are lines that fold: name on the left, what they hold beside it. An open one has a 2 point ink rule, drawn from the left.
 
 ### Deadline
 
-- **Listed:** circle, title, and its note in small ink under it. Subject with type and priority beside it, date with status in the last column. One that was just added says "New" there until it is opened or the day ends.
-- **Open, in place:** the title can be clicked and rewritten. Every fact gets an underline where it stands and opens a system menu, the date opens the month. Under the title come the note, the files by name, and one row of commands: Not today or Work on it today, Add a file, Add a link, Delete. The first is left out when the work is due today or late. Beside the commands one sentence says why the deadline is under Today or Start early, or when it will be, and the number of days in it can be changed. On the front sheet the command is Leave it out, or Keep it for one that is to be deleted.
-- **Carried:** its title on a plate under the pointer, from any line, island or day. The line it would land on turns pink, and the header says what letting go does. At the edge of the window the page comes along.
-- **Finished:** the circle fills, the check draws itself and the title goes to 62 percent. After a moment it travels to Done today, the last line of Days, where it stays until the day ends.
+- **Listed:** one row of the table. The row under the pointer or the caret is a little darker, and only there the pills and facts can be clicked. An empty type shows nothing until then. One that was just added says "New" under its title until it is opened or the day ends.
+- **Open, in place:** the title can be clicked and rewritten. Under it come the note, the files by name, one row of commands (Date and time, Not today or Work on it today, Add a file, Add a link, Delete) and one sentence that says why the deadline is under Today or Start early, or when it will be. The number of days in it can be changed. On the front sheet the command is Leave it out, or Keep it for one that is to be deleted.
+- **Carried:** its title on a plate under the pointer, from any row or day. The band it would land on turns pink, and the header says what letting go does. At the edge of the window the page comes along.
+- **Finished:** the circle fills, the check draws itself and the title goes to 62 percent. After a moment it travels to the finished work of its band on Home, and to Done today on Days until the day ends.
 
 ### Commands
 
-Words, never buttons with a shape, except the two on the front sheet. Under a title they are ink; elsewhere they are soft and darken under the pointer. A command inside a sentence always has its underline. The area that takes the click is 6 larger on every side.
+Words, never buttons with a shape, except the two on the front sheet. Under a title they are ink; elsewhere they are soft, or `band-soft` on a band, and darken under the pointer. A command inside a sentence always has its underline. The area that takes the click is 6 larger on every side.
 
 ### Week and Month pages
 
@@ -350,9 +384,10 @@ The name of the month in 20, its neighbours as words on the right, then the name
 
 - **Month:** a day shows at most three titles, or two and "and four more". Days of other months are soft. A title such as "Quiz" gets its subject, and a late one ends with "late".
 - **Week:** one week takes the height, with titles of up to three rows and the subject and time under them. The other weeks of the month are lines of numbers, underlined where a day has work. A click opens that week.
-- **A day** opens under its week, as the same line as on Days. Its titles stay in the week as soft words.
+- **A day** opens under its week, as the same band and rows as on Days. Its titles stay in the week as soft words.
 - **Today** has an ink rule under its number.
 - **Without a day:** this work stands above the weeks on one folded line.
+- **Totals** take one line under the header: "14 to do", then the counts of high priority and of work in progress, which filter too.
 
 ### Choosing a date
 
@@ -364,11 +399,11 @@ Each file is its name, underlined. Remove appears on its row under the pointer. 
 
 ### Home
 
-Three levels in three directions: years across, semesters down, subjects as lines inside their semester. A year never stands in a list with a semester or a subject.
+The first page. The shown semester is the table: its totals, then a band for each subject in the order of her sheet, then "Add a subject". Under it stand the years and the other semesters, as the sheets of a workbook stand under its cells.
 
 - **Years:** names in 20 beside each other, the shown one in ink over a 2 point rule, the others soft.
-- **Semesters:** only those of the shown year, named without it, the newest first. One is listed at a time, its name at 20 over its subjects, with "14 to do" beside it. The others are single lines above or below it that open in place, with finished work at 62 percent. A line offers the next semester, as long as it belongs to the shown year. A year without anything says "Not started".
-- **Subjects:** a line names what waits on the front sheet: "Reflection paper, not added yet". The last one is "Add a subject".
+- **Semesters:** the other ones of the shown year, one line each: "All 30 finished". A click shows that one in place of the table. A line offers the next semester, as long as it belongs to the shown year. A year without anything says "Not started".
+- **Subjects:** a band names what waits on the front sheet: "Reflection paper, not added yet".
 
 ### Menu bar icon
 
@@ -385,7 +420,7 @@ A small planner, 400 wide, in this order:
 - **Also in progress**, up to three started deadlines that no heading above holds.
 - **The bottom line**: "Open planner" and how many more there are. After a change it says what happened, such as "Quiz is done", with Undo. New deadlines that wait come first: "Look over the two new deadlines".
 
-A row has its circle, its title, and in soft the subject in her short name, the time, and "high priority" in words. When both do not fit on one row, the soft words go under the title. The arrow keys go through the rows, Space finishes one, Return opens it in the planner, and a right click offers every change.
+A row has its circle, its title, and in soft the subject in her short name and the time. Very High and High stand before them as the pill of the table. When all of it does not fit on one row, the pill and the soft words go under the title. The arrow keys go through the rows, Space finishes one, Return opens it in the planner, and a right click offers every change.
 
 ### App icon
 
@@ -399,23 +434,24 @@ Slow, steady and in response to her. Lines that fold and open take 0.62 seconds,
 
 ### Do:
 
-- **Do** put every new kind of information in one of the five columns before thinking of a new place.
+- **Do** put every new kind of information in one of the columns before thinking of a new place.
 - **Do** say what Return, or letting go, will do before it happens.
 - **Do** place type by its baseline, with the measures in `Layout.swift`.
 - **Do** write dates and counts the way she would say them: "Mon, Jan 4", "and four more".
 - **Do** design the empty, late, very long and very full version of a line together with the normal one.
 - **Do** show what was heard, and what was not used of it, before anything is added.
 - **Do** let what is new lie in front until she adds it or throws it away.
-- **Do** give a deadline one real place on every page. A short copy leads there.
+- **Do** give a deadline one real place on every page. Its name anywhere else leads there.
 - **Do** say "your planner" on screen. "Sheet" is only her Google Sheet.
 - **Do** give everything the pointer can do a key and a VoiceOver action.
 
 ### Don't:
 
 - **Don't** add a sidebar, cards, a detail window or a settings window.
-- **Don't** add a second front sheet, put an island in a box, or use a real button where no decision is due.
-- **Don't** use the highlighter look: no color behind words, no type sized by urgency, no work placed freely on the page.
-- **Don't** give subjects or priorities a color, a dot or a symbol.
+- **Don't** add a second front sheet, or use a real button where no decision is due.
+- **Don't** use the highlighter look: no color behind titles, no type sized by urgency, no work placed freely on the page.
+- **Don't** add a color beyond those of the pills, give subjects or types one, or show a color without its word.
+- **Don't** add a chart that cannot be clicked, or an axis.
 - **Don't** half-fill a circle, or invent a sign that needs a legend.
 - **Don't** imitate hardware or paper: no knobs, fake metal, torn edges or texture.
 - **Don't** set text in pink.

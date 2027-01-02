@@ -39,7 +39,7 @@ extension Store {
     // The soft words of a row. Its date is said only where the heading does not say it.
     func aside(_ w: Work, in n: Glance.Name) -> String {
         let date = switch n { case .late, .begun: w.due?.says("MMM d") ?? (w.loose.isEmpty ? "No date" : w.loose); default: w.time }
-        return [nickname(w), date, ["High", "Very High"].contains(w.priority) ? weight(w).lowercased() : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        return [nickname(w), date].filter { !$0.isEmpty }.joined(separator: ", ")
     }
     // Under Today when nothing is due, with the next day that has work
     func quiet(_ g: Glance) -> String {

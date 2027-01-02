@@ -15,7 +15,7 @@ One person: a first-year BS Nursing student at FEU-NRMF. She tracks schoolwork b
 
 ## Product Purpose
 
-Nursing Baddies replaces her Google Sheets assignment tracker. It answers one question when opened: what should I work on today? It succeeds when she stops opening the sheet and no deadline surprises her.
+Nursing Baddies replaces her Google Sheets assignment tracker. It opens on her subjects with their totals, as the sheet did, and answers one question in a click: what should I work on today? It succeeds when she stops opening the sheet and no deadline surprises her.
 
 ## Positioning
 
@@ -52,8 +52,8 @@ The sheet records when things are due. The app works out when to start them, and
 - Name: Nursing Baddies, her own name for the tracker.
 - Dieter Rams' ten principles are binding for every product and interface decision.
 - An Apple interpretation of Rams: standard Mac controls, type, depth and motion, held to those principles. No imitation hardware.
-- Distinctive, and practical first: work stands in order, one thing is open at a time, nothing is scattered, and no color stands for a status.
-- What is new lies in front on one sheet, short lists hang from their own rule, and two real buttons stand where a decision is due.
+- Distinctive, and practical first: one table with the columns of her sheet, in bands by subject or by day, one thing open at a time, nothing scattered. Priority and status keep the colors of her sheet, always behind the word.
+- What is new lies in front on one sheet, totals stand above the table and filter it, and two real buttons stand where a decision is due.
 
 ## Evidence on Hand
 

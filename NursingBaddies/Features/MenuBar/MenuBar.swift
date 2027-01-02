@@ -132,12 +132,15 @@ struct GlanceWindow: View {
 struct GlanceLine: View {
     static let height: CGFloat = 28
     @Environment(Store.self) var store; let w: Work, aside: String, chosen: Bool, open: () -> Void, tick: () -> Void; @State private var near = false; @State private var hover = false
+    var urgent: Bool { w.rank < 2 && !w.done }
+    var said: String { [aside, urgent ? store.weight(w).lowercased() : ""].filter { !$0.isEmpty }.joined(separator: ", ") }
+    var pill: some View { Text(w.priority).font(.system(size: Grid.small)).foregroundStyle(Tint.high.text.color).padding(.horizontal, 8).frame(height: Columns.pill).background(Tint.high.fill.color, in: .capsule).fixedSize() }
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             Button(action: tick) { Tick(done: w.done, near: near).frame(width: Grid.hang, height: Self.height, alignment: .leading).contentShape(Rectangle()) }.buttonStyle(.plain).onHover { near = $0 }.help("Done").accessibilityLabel("Mark \(w.heading) as done")
             Button(action: open) {
-                Shared { Text(w.heading).font(.system(size: Grid.folded)).lineLimit(1); Text(aside).font(.system(size: Grid.small)).foregroundStyle(hover ? Color.ink : .soft).lineLimit(1) }.contentShape(Rectangle())
-            }.buttonStyle(.plain).help("\(w.heading)\n\(aside)").accessibilityLabel("\(w.heading), \(aside)").accessibilityHint("Opens it in your planner")
+                Shared { Text(w.heading).font(.system(size: Grid.folded)).lineLimit(1); HStack(spacing: 10) { if urgent { pill }; Text(aside).font(.system(size: Grid.small)).foregroundStyle(hover ? Color.ink : .soft).lineLimit(1) } }.contentShape(Rectangle())
+            }.buttonStyle(.plain).help("\(w.heading)\n\(said)").accessibilityLabel("\(w.heading), \(said)").accessibilityHint("Opens it in your planner")
         }.onHover { hover = $0 }.animation(Motion.fade, value: hover)
             .background { if chosen { RoundedRectangle(cornerRadius: 6).strokeBorder(Color.ink, lineWidth: 1.5).padding(.horizontal, -7) } }
             .focusable().focusEffectDisabled().onKeyPress(.return) { open(); return .handled }.onKeyPress(.space) { tick(); return .handled }
