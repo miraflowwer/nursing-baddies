@@ -640,7 +640,7 @@ struct Toast: Equatable { let id = UUID(); let text: String; var undo = true }
             var aside = dir.appending(path: "\(base).json"), n = 2
             while FileManager.default.fileExists(atPath: aside.path) { aside = dir.appending(path: "\(base)-\(n).json"); n += 1 }
             let kept = (try? FileManager.default.moveItem(at: file, to: aside)) != nil
-            problem = "Your saved work could not be read, so this is your sheet as it was imported. " + (kept ? "The old file is kept as \u{201C}\(aside.lastPathComponent)\u{201D} in \(dir.path). If you have a backup, restore it from the File menu." : "The old file could not be moved, so nothing new will be saved until you restart the app.")
+            problem = "Your saved work could not be read, so the planner starts empty. " + (kept ? "The old file is kept as \u{201C}\(aside.lastPathComponent)\u{201D} in \(dir.path). If you have a backup, restore it from the File menu." : "The old file could not be moved, so nothing new will be saved until you restart the app.")
         }
     }
     func restore(_ b: Backup) throws { replace(try bringFiles(of: b), terms: b.fullTerms, lead: b.fullLead, with: b, list: try bringFiles(of: b, for: b.waiting ?? []), "Restored \(count(b.items.count))") }
