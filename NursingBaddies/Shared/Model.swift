@@ -62,8 +62,8 @@ struct Work: Identifiable, Codable, Equatable {
     // What its status was before it was done, so putting it back does not lose that it was started, also after a restart
     var before: String?
     var done: Bool { complete.contains(status) }
-    // Her wording stays as she typed it; only the first letter is raised, and only on screen
-    var heading: String { title.prefix(1).uppercased() + title.dropFirst() }
+    // Her wording is shown as she typed it, so the list and the field she edits it in always read the same
+    var heading: String { title }
     var course: String { [subject, part].filter { !$0.isEmpty }.joined(separator: " ") }
     // The calendar day an item belongs to. Undated work appears on the day it was finished.
     var date: Date? { due ?? doneOn }

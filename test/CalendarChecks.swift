@@ -46,9 +46,9 @@ func checkCalendar() {
 
     // Words
     let words = store(.month, nil, [made("quiz", d, "Micropara"), made("Handwashing", d.adding(8)), made("Handwashing demonstration sheet", day(2026, 12, 29))])
-    says("a plain title gets its subject", words.brief(words.items[0], 200), "Quiz, Micropara"); says("a full one does not", words.brief(words.items[1], 200), "Handwashing")
+    says("a plain title gets its subject", words.brief(words.items[0], 200), "quiz, Micropara"); says("a full one does not", words.brief(words.items[1], 200), "Handwashing")
     says("a late one says so", words.brief(words.items[2], 400), "Handwashing demonstration sheet, late"); expect("also when it is cut", words.brief(words.items[2], 90).hasSuffix("\u{2026} late") && Ruler.width(words.brief(words.items[2], 90), Grid.small) <= 90)
-    let read = store(.month, nil, [made("quiz", day(2027, 1, 12)), made("essay", day(2027, 1, 12))]); says("how a day is read", read.spokenDay(day(2027, 1, 12)), "Tuesday, January 12, two deadlines: Quiz, Essay"); says("one deadline", words.spokenDay(d), "Monday, January 4, one deadline: Quiz")
+    let read = store(.month, nil, [made("quiz", day(2027, 1, 12)), made("essay", day(2027, 1, 12))]); says("how a day is read", read.spokenDay(day(2027, 1, 12)), "Tuesday, January 12, two deadlines: quiz, essay"); says("one deadline", words.spokenDay(d), "Monday, January 4, one deadline: quiz")
     // A line being typed is seen, also when its day is not
     for line in ["Ethics quiz Jan 5", "Ethics quiz Mar 5", "Ethics quiz"] { let s = store(.month, day(2027, 1, 1), many); s.draft = line; let g = s.typed(line).ghosts, p = s.plan(wide, s.typed(line)); expect("typed on the month: \(line)", !g.isEmpty && g.allSatisfy { p.lines[$0.id] != nil }) }
 

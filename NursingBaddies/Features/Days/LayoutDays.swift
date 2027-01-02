@@ -96,7 +96,7 @@ extension Store {
         }
     }
     // Late work that can go at once
-    func aside(_ p: Place) -> String { p == .today && late.count >= Store.pile ? "\(spelled(late.count).raised) are past their date." : "" }
+    func aside(_ p: Place) -> String { p == .today && late.count >= Store.pile ? "\(spelled(late.count).raised) are past their date" : "" }
 
     // Weeks go from Monday to Sunday
     func islandWeek(of d: Date) -> Date { d.adding(-((cal.component(.weekday, from: d) + 5) % 7)) }
