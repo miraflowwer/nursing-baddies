@@ -280,7 +280,7 @@ Letter spacing is zero up to 15 and closes evenly to -0.018em at 25 and above. D
 
 The columns are decided by the width of the window and by nothing else, so a fact stands in the same place in every band of a page. From 1320 the planner stays 1240 wide and centered, while the tint of a band runs across the whole window. Its margins are 28 in the smallest window and 40 from 1200 on.
 
-- **Before the description** stand the circle, the class (78 on Home, 190 on Days, where it says the subject too) and the type (108). **After it** stand priority (88), status (104), date (92), time (64), days left (70) and notes. Columns are 12 apart. What a band already says has no column: Days has no date and no days left.
+- **Before the description** stand the circle, the class (78 on Home, 190 on Days, where it says the subject too) and the type (108). **After it** stand priority (98), status (104), date (92), time (64), days left (70) and notes. Columns are 12 apart. What a band already says has no column: Days has no date and no days left.
 - **The description** takes 62 percent of the room that is free, the notes the rest.
 - **Below 1080** the time and the notes lose their columns and stand under the description, and the columns are 10 apart.
 - **Bands** are 30 high, the headings of the columns 28. A row is as high as its words need: up to two rows of description (three below 1080) and three rows of notes. A hairline closes each row.

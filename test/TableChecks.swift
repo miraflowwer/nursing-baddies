@@ -2,6 +2,8 @@ import Foundation
 
 // The totals, the filter, the blank row and the pills
 func checkTable() {
+    // The word of a pill, its padding, its arrow and the gaps between them
+    expect("the longest priority fits its pill", [Grid(width: 820, height: 600), Grid(width: 1200, height: 800)].allSatisfy { g in priorities.allSatisfy { Ruler.width($0, Grid.small) + 30 <= g.columns(.subject).weight.width } })
     let sizes = [wide, least, full]
     func made(_ title: String, _ due: Int? = 3, _ change: (inout Work) -> Void = { _ in }) -> Work { var w = Work(title: title, subject: "Ethics"); w.term = 12; w.due = due.map { t.adding($0) }; w.type = "Test"; change(&w); return w }
     func store(_ items: [Work], _ page: Page = .home) -> Store { let s = Store(today: t); s.items = items; s.show(page); return s }

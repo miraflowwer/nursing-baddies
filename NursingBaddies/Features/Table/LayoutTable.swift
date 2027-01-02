@@ -22,7 +22,7 @@ extension Grid {
         func next(_ w: CGFloat) -> Columns.Span { let s = Columns.Span(x: x, width: w); x += w + gap; return s }
         c.course = next(k == .subject ? roomy ? 78 : 68 : roomy ? 190 : k == .day ? 140 : 124); c.kind = next(roomy ? 108 : 106)
         // What stands after the description is measured from the right
-        let fixed: [CGFloat] = [88, roomy ? 104 : 100] + (k == .day ? [] : [92]) + (roomy ? [64] : []) + (k == .subject ? [70] : []) + (k == .list ? [Columns.removing] : [])
+        let fixed: [CGFloat] = [98, roomy ? 104 : 100] + (k == .day ? [] : [92]) + (roomy ? [64] : []) + (k == .subject ? [70] : []) + (k == .list ? [Columns.removing] : [])
         let notes = roomy && k != .list, free = right - x - fixed.reduce(0) { $0 + $1 + gap } - (notes ? gap : 0)
         c.title = next((notes ? free * Columns.share : free).rounded(.down)); c.weight = next(fixed[0]); c.state = next(fixed[1])
         if k != .day { c.date = next(92) }; if roomy { c.time = next(64) }; if k == .subject { c.left = next(70) }; if notes { c.note = Columns.Span(x: x, width: right - x) }
