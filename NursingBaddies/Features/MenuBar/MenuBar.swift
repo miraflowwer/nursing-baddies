@@ -124,8 +124,7 @@ struct GlanceWindow: View {
     func show(_ w: Work?) { openWindow(id: "main"); NSApp.activate(); if let w { store.approach(w.id) } }
     // Late work stands under Today in the planner, and Today is open when the page opens
     func reveal(_ n: Glance.Name) {
-        show(nil); store.viewing = nil; store.show(.days)
-        if case .day(let d) = n { store.unfold(.day(d)) }
+        show(nil); store.reveal(n)
     }
 }
 

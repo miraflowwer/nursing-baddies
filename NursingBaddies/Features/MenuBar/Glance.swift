@@ -46,5 +46,10 @@ extension Store {
         for p in g.parts { if case .day(let d) = p.name { return "\(statement). Next is \(longDay(d)), with \(spelled(p.all))." } }
         return statement
     }
+    // Shows a part in the planner. A filter would hide some of what "and three more" counted.
+    func reveal(_ n: Glance.Name) {
+        viewing = nil; sieve = nil; show(.days)
+        if case .day(let d) = n { unfold(.day(d)) }
+    }
     func counted(_ due: Int) -> String { due == 0 ? "Nursing Baddies" : "Nursing Baddies, \(spelled(due)) due" }
 }

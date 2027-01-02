@@ -29,6 +29,9 @@ func checkMenuBar() {
     says("menu bar: started work does not push the days out", shape(store(many(8, monday) + many(6, nil, "In Progress"))), "Monday, January 4 8 | Also in progress 3+3")
     says("menu bar: started work of a shown day stands there alone", shape(store(many(12, monday, "In Progress"))), "Monday, January 4 8+4")
 
+    let hiding = store(many(12, monday)); hiding.sift(Sieve(fact: .status, name: "Not Started")); hiding.items.append(work("Hidden", monday, "In Progress")); hiding.reveal(.day(monday))
+    expect("menu bar: \"more\" shows every deadline of that day", hiding.page == .days && hiding.sieve == nil && sheet(hiding).lines.count == 13)
+
     // Every open deadline is in one row, behind one "more", or in the rest
     var seed: UInt64 = 7; func roll(_ n: Int) -> Int { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Int(seed >> 33) % n }
     let sound = (0..<400).allSatisfy { _ in
