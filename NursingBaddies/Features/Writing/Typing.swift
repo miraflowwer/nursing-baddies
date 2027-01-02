@@ -109,14 +109,17 @@ extension Store {
         switch pointed {
         case .work(let id): if open != id { approach(id) }
         case .line(.week(let d)) where page == .week || page == .month: choose(d); withAnimation(Motion.step) { cursor = .line(.day(showing)) }
-        case .line(let p): if !isUnfolded(p) { unfold(p); withAnimation(Motion.step) { cursor = first(on: p).map { .work($0) } ?? .line(below(p)) } }
+        case .line(let p) where adds(p): begin(blank: p)
+        case .line(let p): if p != unfolded { unfold(p); withAnimation(Motion.step) { cursor = first(on: p).map { .work($0) } ?? .line(below(p)) } }
         case nil: break
         }
     }
+    // On a band without work Return begins a new row
+    private func adds(_ p: Place) -> Bool { takesBlank(p) && (page == .home || page == .days || p == unfolded) && !items.contains { $0.done && place($0) == p } }
     func leave() {
         if open != nil { return back() }
         guard case .work(let id) = cursor, let w = work(id), unfolded != nil else { if unfolded != nil { back() }; return }
-        let p = place(w); back(); withAnimation(Motion.step) { cursor = .line(p) }
+        let p = w.done || page == .week || page == .month ? place(w) : unfolded!; back(); withAnimation(Motion.step) { cursor = .line(p) }
     }
     // An unfolded semester is only a heading, so the caret goes on to its first subject
     private func below(_ p: Place) -> Place {
@@ -136,7 +139,7 @@ extension Store {
         // Without a list there is no place under it for these
         if talk != nil { return batch.isEmpty ? [question, understoodLast, standing(aside)].first { !$0.isEmpty } ?? "Return when you are done" : "Return when you are done" }
         if draft.isEmpty {
-            if batch.isEmpty { return nil }; if open != nil { return "Return closes it" }; if let cursor { if case .work = cursor { return "Return opens it" } else { return "Return unfolds it" } }
+            if batch.isEmpty { return nil }; if open != nil { return "Return closes it" }; if blank != nil { return "Return keeps it" }; if let cursor { if case .work = cursor { return "Return opens it" } else if case .line(let p) = cursor, adds(p) { return "Return adds to it" } else { return "Return unfolds it" } }
             return returning
         }
         let t = typed(draft), n = t.ghosts.count - batch.count; if !batch.isEmpty { return n > 0 ? "Return puts \(them(n)) on the list" : nil }
@@ -148,7 +151,7 @@ extension Store {
     private func offer(_ w: Work, _ p: Place) -> String {
         if p == place(w) || p == .new && isNew(w.id) { return "Let go to leave it here" }
         switch p {
-        case .today, .early: return "Let go to work on it today"
+        case .today: return "Let go to work on it today"
         case .day(let d): return "Let go to move it to \(d.says("EEEE, MMMM d"))"
         case .undated: return "Let go to take off its date"
         case .done: return "Let go to mark it as done"

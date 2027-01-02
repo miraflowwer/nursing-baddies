@@ -7,31 +7,21 @@ extension Store {
 
     // What is new and not in the planner yet
     func front(_ c: inout Compositor, _ t: Typed) {
-        let n = tasks, wide = c.g.right - c.g.title, name = n.adds + n.changes + n.deletes == 0 || n.adds > 0 ? "New" : "Changes"
-        c.open(Row(id: .new, name: name, under: ["not in your", "planner yet"], spoken: "\(name), not in your planner yet"), t.ghosts)
-        for w in batch { if let s = c.p.lines[w.id] { c.p.lines[w.id]!.cells = asking(w, s) } }
+        let n = tasks, wide = c.g.right - c.g.left - Grid.hang, name = n.adds + n.changes + n.deletes == 0 || n.adds > 0 ? "New" : "Changes"
+        c.band(Row(id: .new, name: name, detail: "not in your planner yet"), t.ghosts, .list)
         // Below the deadlines, whatever the names beside them need: what was understood, what needed no line, and the buttons
         let i = c.p.rows.count - 1; var r = c.p.rows[i], at = t.ghosts.last.flatMap { c.p.lines[$0.id] }.map { $0.y + $0.height - r.y } ?? r.height
         r.says = question.isEmpty ? understoodLast : question
         if !r.says.isEmpty { r.saysAt = at + 14; at = r.saysAt + CGFloat(Ruler.rows(r.says, Grid.small, wide - Store.undoing, most: Compositor.told) - 1) * Grid.note + 8 }
         r.more = [standing(aside), talk == nil ? unlisted(aside) : ""].filter { !$0.isEmpty }
         if !r.more.isEmpty { r.moreAt = at + 14; at += r.more.reduce(4) { $0 + CGFloat(Ruler.rows($1, Grid.small, wide, most: Compositor.told)) * Grid.note + 4 } }
-        // An open line has nothing beside its titles, so these fields hold the words of its two buttons and the sentence under them
+        // These fields hold the words of its two buttons and the sentence under them
         if talk == nil { r.subject = adding; r.due = throwing; r.rest = going; r.restAt = at + 12; at = r.restAt + Store.buttons + (r.rest.isEmpty ? 0 : 26) }
         r.height = max(r.height, at); c.p.rows[i] = r
         c.p.edge = r.y + r.height + Store.lip; c.y = c.p.edge! + Store.behind
     }
     // The room Undo takes at the end of what was understood
     static let undoing: CGFloat = 48
-
-    // What a waiting deadline still needs to be told, or that it goes
-    private func asking(_ w: Work, _ s: Spot) -> Cells {
-        var c = s.cells; if s.form == .open { return c }
-        if erased.contains(w.id) { c.due = Store.deleted; c.state = ""; return c }
-        if w.subject.isEmpty { c.subject = w.part.isEmpty ? Store.whichSubject : "\(w.part), which subject?" }
-        if w.due == nil, w.loose.isEmpty { c.due = Store.whichDay }
-        return c
-    }
 
     // MARK: Its words
 
@@ -79,14 +69,4 @@ extension Store {
 extension Grid {
     // The room of a subject's name before the titles
     var naming: CGFloat { title - Grid.gap - left }
-}
-
-extension Spot {
-    static let removing: CGFloat = 12
-    // On which row of the last column a word at its right end stands, and whether what is written there has to give way
-    func ending(_ word: String, _ g: Grid) -> (row: Int, covers: Bool) {
-        let need = Ruler.width(word, Grid.small) + Spot.removing, room = g.right - g.due, second = height >= base + Grid.step + Grid.closest
-        if Ruler.width(cells.due, Grid.text) + need <= room { return (0, false) }
-        return second ? (1, !cells.state.isEmpty && Ruler.width(cells.state, Grid.small) + need > room) : (0, true)
-    }
 }

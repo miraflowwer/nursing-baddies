@@ -1,58 +1,44 @@
 import Foundation
 
-// Today, the two islands under it, the weeks, and what adding says
+// Today with what can be started early, a band for each day, and what adding says
 func checkDays() {
     let grids = [Grid(width: 1200, height: 800), Grid(width: 820, height: 600), Grid(width: 1728, height: 1050)], g = grids[0]
     func made(_ title: String, _ due: Int? = nil, _ change: (inout Work) -> Void = { _ in }) -> Work { var w = Work(title: title, subject: "Ethics"); w.due = due.map { day(2027, 1, 1).adding($0) }; change(&w); return w }
-    func store(_ items: [Work]) -> Store { let s = Store(today: day(2027, 1, 1)); s.items = items; return s }
+    func store(_ items: [Work]) -> Store { let s = Store(today: day(2027, 1, 1)); s.items = items; s.show(.days); return s }
     func plan(_ s: Store, _ g: Grid) -> Plan { s.plan(g, s.typed(s.draft)) }
-    // Rows, deadlines and copies keep apart, and what stands in an island stays inside it
-    func sound(_ s: Store) -> Bool {
-        grids.allSatisfy { g in
-            let p = plan(s, g), copies = p.copies.values.sorted { $0.y < $1.y }
-            return stacked(p) && inside(p) && apart(p) && zip(copies, copies.dropFirst()).allSatisfy { $0.y + $0.height <= $1.y + 0.01 }
-                && copies.allSatisfy { c in let r = p.row(.early)!; return c.x >= r.x + Grid.hang && c.x + c.width <= r.x + r.width + 0.01 && c.y + c.height <= r.y + r.height + 0.01 && c.words > 100 }
-                && p.lines.values.filter { $0.on == .undated && $0.form == .slim && p.row(.undated)?.form == .island }.allSatisfy { l in let r = p.row(.undated)!; return l.x >= r.x + Grid.hang && l.x + l.words <= r.x + r.width + 0.01 && (l.comma || l.words > 60) && l.cells == Cells() }
-        }
-    }
+    func sound(_ s: Store) -> Bool { grids.allSatisfy { g in let p = plan(s, g); return stacked(p) && inside(p) && apart(p) && p.order.count == Set(p.order).count && p.order.count == p.lines.count } }
 
     // Her imported work on January 1, 2027
     guard let imported = try? Backup.read(URL(fileURLWithPath: "test/work.json")).items else { return expect("her work can be read", false) }
-    let s = store(imported), p = plan(s, g), monday = Place.day(day(2027, 1, 4)), early = s.opened.filter(s.isEarly)
-    says("nothing is due on January 1", p.row(.today)?.says, "Nothing is due today"); expect("and Today is empty", !p.lines.values.contains { $0.on == .today })
-    expect("the early ones stand in their island", early.count == 7 && p.copies.count == Island.few && early.prefix(Island.few).allSatisfy { p.copies[$0.id] != nil }); says("and the rest is counted", p.row(.early)?.rest, "and two more")
-    expect("six stand on Monday", p.lines.values.filter { $0.on == monday }.count == 6 && s.opened.count { s.home($0) == monday } == 6)
-    expect("none twice", p.order.count == Set(p.order).count && p.order.count == p.lines.count && Set(p.order) == Set(s.opened.map(\.id)))
-    expect("the lines of January 1", p.rows.map(\.name) == ["Today", "Start early", "No day yet", "Next week", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"])
-    let left = p.row(.early)!, right = p.row(.undated)!; expect("two islands side by side", left.y == right.y && left.height == right.height && left.x == g.left && left.x + left.width == g.subject - 32 && right.x == g.subject && right.x + right.width == g.right && left.y - p.row(.today)!.y - p.row(.today)!.height == 40 && p.rows[3].y - left.y - left.height == 40)
-    expect("each deadline can be reached with the keys once", p.stops.count == Set(p.stops).count && p.stops.contains(.line(.early)) && early.prefix(Island.few).allSatisfy { p.stops.contains(.work($0.id)) }); expect("nothing overlaps in any window", sound(s))
+    let s = store(imported), p = plan(s, g), monday = Place.day(day(2027, 1, 4)), early = s.opened.filter(s.isEarly), head = p.row(.today)!
+    says("nothing is due on January 1", head.says, "Nothing is due today"); expect("and Today is empty", named(p, .today).isEmpty)
+    expect("one sentence names the early ones, and counts the rest", early.count == 7 && !head.early.isEmpty && Set(head.early + head.earlyMore) == Set(early.map(\.id)) && head.early.count + head.earlyMore.count == 7)
+    for g in grids { let r = plan(s, g).row(.today)!, used = Ruler.width(Store.startEarly, Grid.text) + r.early.reduce(0) { $0 + Ruler.width(s.work($1)!.heading + ",", Grid.text) + 6 } + (r.earlyMore.isEmpty ? 0 : Ruler.width("and \(s.spelled(r.earlyMore.count)) more", Grid.text)); expect("the sentence fits at \(Int(g.width))", used <= g.right - g.left - Grid.hang) }
+    expect("six stand on Monday", named(p, monday).count == 6 && s.opened.count { s.home($0) == monday } == 6)
+    expect("none twice", Set(p.order) == Set(s.opened.map(\.id)) && sound(s))
+    expect("the bands of January 1", bands(p).map(\.name) == ["Today", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "No day yet"])
+    expect("each deadline can be reached with the keys once", p.stops.count == Set(p.stops).count && p.order.allSatisfy { p.stops.contains(.work($0)) })
 
-    // The copies
-    let one = early[0]; s.approach(one.id); let there = plan(s, g); expect("a copy leads to its day", s.unfolded == s.home(one) && there.lines[one.id]?.form == .open && there.copies[one.id] != nil && there.stops.count { $0 == .work(one.id) } == 1 && sound(s)); s.back(); s.back()
-    s.tick(one); expect("ticked, it stays until she pauses", plan(s, g).copies[one.id] != nil); s.settling = [:]; expect("then the next one moves up", plan(s, g).copies[one.id] == nil && plan(s, g).copies.count == Island.few); s.undo()
-    s.rest(one); expect("not today takes it out", plan(s, g).copies[one.id] == nil && s.home(s.work(one.id)!) == s.home(one)); s.turnDay(to: day(2027, 1, 2)); expect("until tomorrow", s.isEarly(s.work(one.id)!)); s.turnDay(to: day(2027, 1, 1)); s.undo()
-    s.unfold(.early); expect("the whole island unfolds, Today stays open", plan(s, g).copies.count == early.count && plan(s, g).row(.today)!.form == .open && plan(s, g).row(.early)!.rest.isEmpty && s.isUnfolded(.early) && sound(s)); s.edit(one.id) { $0.note = "x" }; expect("a change leaves it open", s.unfolded == .early); s.undo(); s.unfold(.early); expect("and folds again", s.unfolded == nil && plan(s, g) == p)
-    s.unfold(.undated); let whole = plan(s, g); expect("no day yet unfolds over the full width", whole.row(.undated)!.form == .open && whole.row(.early)!.width == g.right - g.left && whole.lines.values.filter { $0.on == .undated }.allSatisfy { $0.x == g.title } && sound(s)); s.unfold(.undated)
+    // The names in the sentence
+    let one = s.work(head.early[0])!; s.approach(one.id); let there = plan(s, g); expect("a name leads to its row", there.lines[one.id]?.form == .open && there.lines[one.id]?.on == s.home(one) && sound(s)); s.back()
+    s.rest(one); expect("not today takes it out", !(plan(s, g).row(.today)!.early + plan(s, g).row(.today)!.earlyMore).contains(one.id) && s.home(s.work(one.id)!) == s.home(one)); s.turnDay(to: day(2027, 1, 2)); expect("until tomorrow", s.isEarly(s.work(one.id)!)); s.turnDay(to: day(2027, 1, 1)); s.undo()
 
     // Late, alone, empty, many
     let late = made("Late", -2), today = made("Now", 0), soon = made("Soon", 1), bare = made("Bare") { $0.loose = "possible January" }, far = made("Far", 17)
-    let few = store([late, today, far]); expect("late work stands under Today", [late, today].allSatisfy { plan(few, g).lines[$0.id]!.on == .today } && plan(few, g).copies.isEmpty); expect("with nothing early and nothing without a day there is no island", plan(few, g).row(.early) == nil && plan(few, g).row(.undated) == nil && sound(few))
-    says("a later week has its dates", plan(few, g).rows.first { if case .week = $0.id { true } else { false } }?.name, "January 18 to 24")
-    let alone = store([soon]), other = store([bare]); expect("one island alone takes the full width", [(alone, Place.early), (other, .undated)].allSatisfy { s, id in let r = plan(s, g).row(id)!; return r.x == g.left && r.x + r.width == g.right && sound(s) }); expect("a rough date is said", plan(other, g).row(.undated)!.under == ["Bare", "Ethics", "Possible January"])
-    says("this week", plan(alone, g).rows.first { if case .week = $0.id { true } else { false } }?.name, "This week"); says("a week over two months", alone.islandWeekName(day(2027, 1, 25).adding(7 * 4)), "February 22 to 28"); says("and with both named", alone.islandWeekName(day(2027, 3, 29)), "March 29 to April 4")
-    let dozen = store((0..<12).map { n in made(n % 2 == 0 ? "A name so long that it cannot fit into the half of a small window" : "Paper \(n)") { $0.loose = n % 3 == 0 ? "around the end of January 2027" : "" } } + [soon]), twelve = plan(dozen, g)
-    expect("twelve without a day: five named, the others counted", twelve.row(.undated)!.rest == "and seven more" && twelve.lines.values.filter { $0.on == .undated && $0.shown }.count == 5 && sound(dozen)); dozen.unfold(.undated); expect("and all of them once it unfolds", plan(dozen, g).lines.values.filter { $0.on == .undated && $0.form == .full }.count == 12 && sound(dozen))
-    dozen.unfolded = nil; dozen.draft = "Lab gown"; expect("one she types is named first", plan(dozen, g).lines[dozen.ghost]?.y == plan(dozen, g).row(.undated)!.y + Island.first && plan(dozen, g).row(.undated)!.taking && sound(dozen)); dozen.clear()
-    let started = store([made("Started") { $0.status = "In Progress" }]), both = plan(started, g), it = started.items[0].id; expect("started work without a day stands in both, with one stop", both.copies[it] != nil && both.lines[it]?.on == .undated && both.stops.count { $0 == .work(it) } == 1)
-    let year = store((0..<60).map { made("Quiz \($0)", 1 + $0 * 2) }); expect("every day with work has a line", plan(year, g).rows.count { if case .day = $0.id { true } else { false } } == 60 && sound(year))
+    let few = store([late, today, far]); expect("late work stands under Today", Set(named(plan(few, g), .today)) == [late.id, today.id] && plan(few, g).lines[late.id]!.cells.remark == "2 days late"); expect("with nothing early and nothing without a day there is no word of it", plan(few, g).row(.today)!.early.isEmpty && plan(few, g).row(.undated) == nil && sound(few))
+    let other = store([bare]); says("a rough date is said", plan(other, g).lines[bare.id]!.cells.remark, "Possible January")
+    let dozen = store((0..<12).map { n in made(n % 2 == 0 ? "A name so long that it cannot fit into the half of a small window" : "Paper \(n)") { $0.loose = n % 3 == 0 ? "around the end of January 2027" : "" } } + [soon]); expect("twelve without a day all have a row", named(plan(dozen, g), .undated).count == 12 && sound(dozen))
+    dozen.draft = "Lab gown"; expect("one she types takes its band", plan(dozen, g).lines[dozen.ghost]?.on == .undated && plan(dozen, g).row(.undated)!.taking && sound(dozen)); dozen.clear()
+    let started = store([made("Started") { $0.status = "In Progress" }]), both = plan(started, g), it = started.items[0].id; expect("started work without a day is named and has one row", both.row(.today)!.early == [it] && both.lines[it]?.on == .undated)
+    let year = store((0..<60).map { made("Quiz \($0)", 1 + $0 * 2) }); expect("every day with work has a band", plan(year, g).rows.count { if case .day = $0.id { true } else { false } } == 60 && sound(year))
 
     // While a list waits
     s.wrote("Pcom report Jan 12\nEthics exam Jan 14\nHealth assessment quiz Wednesday\nbring gloves"); let waiting = plan(s, g)
-    expect("under a list every line is folded", waiting.rows.dropFirst().allSatisfy { $0.form == .folded || $0.height == Island.week } && waiting.copies.isEmpty && waiting.row(.early)!.rest == "7 deadlines" && waiting.row(.undated)!.height == g.fold && sound(s)); s.unfold(.early); expect("and Start early can be looked at", plan(s, g).copies.count == 7 && sound(s)); s.back()
+    expect("the days stand on under a list", bands(waiting).prefix(2).map(\.id) == [.new, .today] && named(waiting, .new).count == 4 && waiting.order.count == s.opened.count + 4 && sound(s))
     s.cursor = nil; s.back(); s.back(); expect("Escape keeps the list", s.batch.count == 4)
     let ids = Set(s.batch.map(\.id)); s.addAll(); says("adding says where things went", s.toast?.text, "Added four: Wednesday, January 12 and 14, one without a day")
-    let report = s.items.first { $0.title == "Report" && ids.contains($0.id) }!; expect("they are new", s.justAdded == ids && s.cells(report, on: s.home(report), .full).state == "New" && s.cells(report, on: .new, .full).state.isEmpty)
-    s.approach(report.id); s.back(); expect("until one is opened", s.justAdded.count == 3 && s.cells(report, on: s.home(report), .full).state.isEmpty); s.turnDay(to: day(2027, 1, 2)); expect("or the day ends", s.justAdded.isEmpty)
+    let report = s.items.first { $0.title == "Report" && ids.contains($0.id) }!; expect("they are new", s.justAdded == ids && s.cells(report, on: s.home(report), .day).remark == "New" && s.cells(report, on: .new, .list).remark.isEmpty)
+    s.approach(report.id); s.back(); expect("until one is opened", s.justAdded.count == 3 && s.cells(report, on: s.home(report), .day).remark.isEmpty); s.turnDay(to: day(2027, 1, 2)); expect("or the day ends", s.justAdded.isEmpty)
 
     // Deletions wait on the list with everything else
     let d = store([late, soon, far, bare]); d.batch = [soon, made("Extra", 3)]; d.erased = [soon.id]; d.addAll(); expect("what is to be deleted goes", d.work(soon.id) == nil && d.items.count == 4 && d.erased.isEmpty && d.justAdded.count == 1); says("and is counted", d.toast?.text, "Added one, deleted one: Monday")
@@ -85,8 +71,8 @@ private func checkDaysAudit() {
     // What changes
     func was(_ f: (inout Work) -> Void, _ old: Work? = nil) -> String? { let o = old ?? made("Quiz", 5) { $0.time = "9:00 AM" }; let n = with(o, f); return store([o], [n]).changed(n) }
     says("another day", was { $0.due = t.adding(9) }, "was Jan 5"); says("another time", was { $0.time = "8:00 AM" }, "was 9:00 AM"); says("another name", was { $0.title = "Exam" }, "new name"); says("a note", was { $0.note = "x" }, "note added"); says("nothing", was { _ in }, "no change"); says("no day before", was({ $0.due = t }, made("Quiz", nil)), "had no day"); says("tomorrow", was({ $0.due = t }, made("Quiz", 1)), "was tomorrow")
-    let both = with(made("Quiz", 5) { $0.time = "9:00 AM" }) { $0.time = "10:30 AM" }, b = store([with(both) { $0.time = "11:30 AM" }], [both]), wide = Grid(width: 1200, height: 800), cell = b.plan(wide, b.typed("")).lines[both.id]!.cells.state
-    says("the change stands alone", cell, "Was 11:30 AM"); says("its time beside its type", b.plan(wide, b.typed("")).lines[both.id]!.cells.kind, "Test, 10:30 AM"); let tight = Grid(width: 820, height: 600); expect("every change fits the smallest window", ["New status", "Was tomorrow", "Was 11:30 AM", "Was Sep 30", "New priority"].allSatisfy { Ruler.width($0, Grid.small) <= tight.right - tight.due }); says("aloud it is changed", b.spoken(both), "Changed: Quiz, Ethics, Test, due Tuesday, 10:30 AM, was 11:30 AM")
+    let both = with(made("Quiz", 5) { $0.time = "9:00 AM" }) { $0.time = "10:30 AM" }, b = store([with(both) { $0.time = "11:30 AM" }], [both]), wide = Grid(width: 1200, height: 800), cell = b.plan(wide, b.typed("")).lines[both.id]!.cells.remark
+    says("the change stands under it", cell, "Was 11:30 AM"); says("its time in its column", b.plan(wide, b.typed("")).lines[both.id]!.cells.time, "10:30 AM"); let tight = Grid(width: 820, height: 600); expect("every change fits the smallest window", ["New status", "Was tomorrow", "Was 11:30 AM", "Was Sep 30", "New priority"].allSatisfy { Ruler.width($0, Grid.small) <= tight.columns(.list).title.width }); says("aloud it is changed", b.spoken(both), "Changed: Quiz, Ethics, Test, due Tuesday, 10:30 AM, was 11:30 AM")
 
     // A note is a step of its own
     let n = store([made("A"), made("B")]), one = n.items[0], two = n.items[1]; n.edit(two.id) { $0.priority = "High" }; n.approach(one.id); for c in ["h", "i"] { n.jot(c) }; n.undo(); expect("undo while writing takes the note back and nothing else", n.items[0].note.isEmpty && n.items[1].priority == "High")
@@ -103,15 +89,6 @@ private func checkDaysAudit() {
     let from = store([a, c], [a, new], [a]); from.lessons = [.init(heard: "x", meant: "y")]; let saved = from.backup, to = store([quiz], [timed]); try? to.restore(saved); expect("a backup brings its list, its marks and her corrections", to.items == [a, c] && to.batch == [a, new] && to.erased == [a.id] && to.lessons == from.lessons); to.undo(); expect("undoing that brings back hers", to.items == [quiz] && to.batch == [timed] && to.erased.isEmpty && to.lessons.isEmpty)
     let v = store([a]); v.attach([URL(string: "https://example.com/a")!], to: a.id); v.viewing = v.items[0].files[0].id; v.undo(); expect("the viewer closes when its file goes", v.viewing == nil); v.batch = [new]; v.addAll(); v.undo(); expect("what is not there is not new", v.justAdded.isEmpty)
 
-    // Dropped on Start early
-    func drop(_ w: Work, _ p: Place) -> Store { let s = store([w]); s.carrying = w.id; s.landing = p; s.land(w); return s }
-    let l = drop(late, .early); expect("a late one stays under Today", l.items == [late] && l.toast?.undo == false); says("and says why", l.toast?.text, "It is past its date, so it stays"); l.undo(); expect("without a step", l.items == [late])
-    let soon = made("Soon", 1), stays = drop(soon, .early); expect("one that stands there already is left alone", stays.toast == nil && stays.items == [soon]); expect("any other is started", drop(made("Far", 20), .early).items[0].status == "In Progress")
-
-    // The island in the smallest window, and its keys
-    let least = Grid(width: 820, height: 600), i = store([soon, made("Reflection", nil) { $0.loose = "around January 2027" }] + (0..<6).map { made("Paper \($0)", nil) }), pl = i.plan(least, Typed()), r = pl.row(.undated)!; expect("a rough date is whole and the subject gives way", r.under.contains("Around January 2027") && Ruler.width("Around January 2027", Grid.small) <= (r.width - Grid.hang) * Island.side && r.under[r.under.firstIndex(of: "Around January 2027")! - 1].isEmpty)
-    i.cursor = .line(.undated); expect("No day yet is a stop", pl.stops.contains(.line(.undated)) && pl.point(i.cursor, least)!.x == r.x - 11); i.enter(); expect("which Return unfolds", i.unfolded == .undated && i.plan(least, Typed()).lines.values.count { $0.on == .undated } == 7)
-
     // What she says and what she does, undone from the newest to the oldest
     let (o, mouth) = talking([a]); o.edit(a.id) { $0.priority = "High" }
     mouth.say("Ethics quiz on January 14."); _ = until { o.batch.count == 1 }; let heard = o.batch.first?.id ?? UUID(); o.edit(heard) { $0.priority = "Low" }; mouth.say("Ethics quiz on January 14. Move the ethics quiz to January 20."); _ = until { o.batch.first?.due == day(2027, 1, 20) }; o.endTalk(); _ = until { o.talk == nil }
@@ -125,5 +102,5 @@ private func checkDaysAudit() {
 
     // Started, done, and the app opened again
     let file = dir.appending(path: "before/Work.json"), k = Store(file: file, today: t), begun = made("Begun") { $0.status = "In Progress" }; k.items = [begun, a]; k.tick(begun); k.tickAll([a]); let again = Store(file: file, today: t); again.tick(again.items[0]); again.tick(again.items[1]); expect("put back after a restart it is still started", again.items == [begun, a])
-    let fin = store([], [with(new) { $0.due = nil }]); fin.tick(fin.batch[0]); says("a waiting one that is done says so", fin.cells(fin.batch[0], on: .new, .full).state, "Done")
+    let fin = store([], [with(new) { $0.due = nil }]); fin.tick(fin.batch[0]); says("a waiting one that is done says so", fin.cells(fin.batch[0], on: .new, .list).remark, "Done")
 }

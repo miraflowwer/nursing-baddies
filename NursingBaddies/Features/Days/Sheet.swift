@@ -17,20 +17,19 @@ struct Sheet: View {
                 if let edge = plan.edge { Edge(at: edge, width: grid.width, height: max(grid.height, length)).transition(.late) }
                 ForEach(plan.rows) { r in
                     let isFront = r.id == .new
-                    Group { switch r.form { case .island: IslandRow(row: r, grid: grid); case .week: WeekRow(row: r, grid: grid, plan: plan); case .years: YearsRow(row: r, grid: grid); default: RowView(row: r, grid: grid, goToPlanner: dimming && isFront) } }
+                    Group { switch r.form { case .band: BandRow(row: r, grid: grid, goToPlanner: dimming && isFront); case .totals: SummaryRow(row: r, grid: grid); case .line: LineRow(row: r, grid: grid); case .headings: Headings(grid: grid, kind: r.kind).offset(y: r.y); case .week: WeekRow(row: r, grid: grid, plan: plan); case .years: YearsRow(row: r, grid: grid); default: RowView(row: r, grid: grid) } }
                         .accessibilityHidden(dimming && !isFront)
                         .transition(.turning)
                 }
                 ForEach(plan.order, id: \.self) { id in
                     if let w = works[id], let s = plan.lines[id] { Line(w: w, spot: s, grid: grid, fresh: fresh.contains(id), under: { plan.place(at: $0) }, tall: $tall).accessibilityHidden(dimming && s.on != .new).zIndex(store.carrying == id ? 2 : store.open == id ? 1 : 0).transition(.turning) }
                 }
-                ForEach(plan.copies.keys.sorted { plan.copies[$0]!.turn < plan.copies[$1]!.turn }, id: \.self) { id in if let w = works[id], let s = plan.copies[id] { CopyLine(w: w, spot: s).accessibilityHidden(dimming) } }
                 if let edge = plan.edge { Veil(plan: plan, at: edge, width: grid.width, height: max(grid.height, length), pointer: pointer).zIndex(1.5).transition(.late) }
                 Caret(at: plan.point(store.pointed, grid), grid: grid, scrolled: scrollBox)
             }
             .coordinateSpace(.named(Sheet.space))
             .onContinuousHover(coordinateSpace: .named(Sheet.space)) { phase in
-                var s: Stop?, past = false; if case .active(let p) = phase, p.y > scrollBox.seen + grid.top { s = plan.stop(at: p, grid); past = plan.edge.map { p.y >= $0 } ?? false }
+                var s: Stop?, past = false; if case .active(let p) = phase, p.y > scrollBox.seen + covered { s = plan.stop(at: p, grid); past = plan.edge.map { p.y >= $0 } ?? false }
                 if past != pointer.past { pointer.past = past }
                 if s != store.hover { store.hover = s }
             }
@@ -41,6 +40,9 @@ struct Sheet: View {
         // With her next words the caret goes back to what they are about
         .onChange(of: store.spoken) { if store.talk != nil, store.spoken != nil, store.open == nil, store.cursor != nil { withAnimation(Motion.flow) { store.cursor = nil } } }
         .onChange(of: focus) { reveal() }.onChange(of: store.page) { withAnimation(Motion.step) { scroll.scrollTo(edge: .top) } }.onChange(of: [typed.hits.isEmpty, store.batch.isEmpty, store.talk == nil]) { if store.talk == nil || store.batch.isEmpty { withAnimation(Motion.flow) { scroll.scrollTo(edge: .top) } } }
+        // Another semester begins at its top
+        .onChange(of: [store.semester, store.shownYear]) { if store.page == .home, store.open == nil { withAnimation(Motion.step) { scroll.scrollTo(edge: .top) } } }.onChange(of: store.sifting) { withAnimation(Motion.step) { scroll.scrollTo(edge: .top) } }
+        .overlay(alignment: .topLeading) { Pinned(plan: plan, grid: grid, scrolled: scrollBox, read: !dimming) }
         .background { Swipe() }.task(id: store.carrying) { await follow() }
         .dropDestination(for: URL.self) { urls, _ in if let id = store.open { store.attach(urls, to: id) }; return store.open != nil && !urls.isEmpty }
     }
@@ -62,24 +64,27 @@ struct Sheet: View {
         Task { @MainActor in try? await Task.sleep(for: .seconds(0.7)); if plan.height == next { length = next } }
     }
     // What was opened, or chosen with the arrow keys, is brought into view with as little movement as possible
-    private struct Focus: Equatable { let open: UUID?, unfolded: Place?, cursor: Stop?, newest: UUID? }
+    private struct Focus: Equatable { let open: UUID?, unfolded: Place?, cursor: Stop?, newest: UUID?, blank: Place? }
     // While she speaks, the sheet goes along with the list
-    private var focus: Focus { Focus(open: store.open, unfolded: store.unfolded, cursor: store.cursor, newest: store.talk == nil ? nil : store.spoken.flatMap { store.isNew($0) ? $0 : nil } ?? store.batch.last?.id) }
+    private var focus: Focus { Focus(open: store.open, unfolded: store.unfolded, cursor: store.cursor, newest: store.talk == nil ? store.batch.isEmpty && typed.hits.isEmpty ? typed.ghosts.first?.id : nil : store.spoken.flatMap { store.isNew($0) ? $0 : nil } ?? store.batch.last?.id, blank: store.blank) }
     private func reveal() {
-        let area: (CGFloat, CGFloat)? = if let s = store.open.flatMap({ plan.lines[$0] }) { (s.y, s.height) }
-            else if case .work(let id) = store.cursor, let s = plan.lines[id].flatMap({ $0.form == .folded ? plan.copies[id] ?? $0 : $0 }) { (s.y, s.height) }
+        let area: (CGFloat, CGFloat)? = if let r = store.blank.flatMap(plan.row) { (r.y, r.blankAt + 20) }
+            else if let s = store.open.flatMap({ plan.lines[$0] }) { (s.y, s.height) }
+            else if case .work(let id) = store.cursor, let s = plan.lines[id] { (s.y, s.height) }
             else if case .line(let p) = store.cursor, let r = plan.row(p) { (r.y, r.height) }
             else if case .line(.day(let d)) = store.cursor, let f = plan.slots.first(where: { $0.day == d })?.frame { (f.minY, f.height) }
             else if let s = focus.newest.flatMap({ plan.lines[$0] }) { (s.y, s.height) }
             else { store.unfolded.flatMap(plan.row).map { ($0.y, $0.height) } }
         guard let (y, h) = area else { return }
-        let top = y - grid.top - 8, bottom = y + h - grid.height + 24
+        let top = y - covered - 8, bottom = y + h - grid.height + 24
         if scrollBox.seen > top { withAnimation(Motion.step) { scroll.scrollTo(y: max(0, top)) } } else if scrollBox.seen < bottom { withAnimation(Motion.step) { scroll.scrollTo(y: min(top, bottom)) } }
     }
+    // How much of the page the header covers, with the names of the columns once they are fixed under it
+    private var covered: CGFloat { grid.top + (plan.row(.headings).map { scrollBox.seen >= $0.y - grid.top - Columns.line - 1 } == true ? Pinned.high : 0) }
     // A click beside the lines first ends writing, then closes the open deadline
     private func letGo() {
         if let t = NSApp.keyWindow?.firstResponder as? NSText, !(t is Nib) { Nib.take(); return }
-        if store.open != nil { store.back() } else if store.cursor != nil { withAnimation(Motion.flow) { store.cursor = nil } }
+        if store.blank != nil { withAnimation(Motion.step) { store.blank = nil } } else if store.open != nil { store.back() } else if store.cursor != nil { withAnimation(Motion.flow) { store.cursor = nil } }
     }
 }
 
@@ -95,18 +100,18 @@ struct Caret: View {
 
 // Everything on a line that is not a deadline: its rule, number, name and what it says beside its titles
 struct RowView: View {
-    @Environment(Store.self) var store; let row: Row, grid: Grid; var goToPlanner = false; @State private var naming = false
+    @Environment(Store.self) var store; let row: Row, grid: Grid
     var isOpen: Bool { row.form == .open }
     // Days are named beside their number, subjects and semesters at the edge of the sheet
-    var beside: Bool { switch row.id { case .semester, .subject, .adding, .next: false; default: true } }
+    var beside: Bool { switch row.id { case .semester, .adding, .next: false; default: true } }
     var side: CGFloat { grid.title - grid.left - Grid.hang - Grid.gap }
     // VoiceOver reads a folded line as one, and what stands on an open one by itself
-    var whole: Bool { row.form == .folded || row.form == .list }
+    var whole: Bool { row.form == .folded }
     var body: some View {
         let awake = store.hover == .line(row.id) || store.cursor == .line(row.id), taking = row.taking || store.landing == row.id, wide = grid.right - grid.left
         ZStack(alignment: .topLeading) {
             touch(wide)
-            if row.form != .head {
+            Group {
                 // The first line hangs from the rule she writes on
                 let first = row.y <= grid.top
                 Rectangle().fill(awake && row.form == .folded ? Color.line : .hair).frame(width: wide, height: 1).opacity(first ? 0 : 1).animation(Motion.fade, value: awake).accessibilityHidden(true)
@@ -118,8 +123,6 @@ struct RowView: View {
                 Words(text: row.number, size: size, on: row.base + (isOpen ? Ruler.capital * (size - Grid.title) : 0), x: isOpen ? -2 : 0).monospacedDigit().allowsHitTesting(false).accessibilityHidden(true)
             }
             name(awake || taking)
-            // A semester without work can go again
-            if row.form == .head, case .semester(let id) = row.id, !store.holds(id), store.terms.count > 1 { Button("Remove") { store.end(id) }.accessibilityLabel("Remove \(row.name)").font(.system(size: Grid.small)).buttonStyle(Quiet()).fixedSize().offset(x: grid.title - grid.left, y: Ruler.top(Grid.small, on: row.base)).transition(.late) }
             if isOpen { under.transition(.late) }
             if row.form == .folded {
                 Group {
@@ -128,42 +131,29 @@ struct RowView: View {
                     if !row.due.isEmpty { Words(text: row.due, on: row.base, x: grid.due - grid.left, width: grid.right - grid.due, tone: awake || taking ? .ink : .soft, change: .opacity) }
                 }.allowsHitTesting(false).animation(Motion.fade, value: awake).transition(.late)
             }
-            if row.id == .new { if isOpen { FrontWords(row: row, grid: grid).transition(.late) } } else if !row.says.isEmpty { says.transition(.late) }
-            if !row.more.isEmpty { more.transition(.late) }
         }
         .offset(x: grid.left, y: row.y)
-        .accessibilityElement(children: whole ? .ignore : .contain).accessibilityLabel(whole ? row.spoken : "").accessibilityAddTraits(row.form == .folded ? .isButton : .isHeader).accessibilityAction { if row.id != .new { store.unfold(row.id) } }.accessibilitySortPriority(-Double(row.turn))
+        .accessibilityElement(children: whole ? .ignore : .contain).accessibilityLabel(whole ? row.spoken : "").accessibilityAddTraits(row.form == .folded ? .isButton : .isHeader).accessibilityAction { store.unfold(row.id) }.accessibilitySortPriority(-Double(row.turn))
     }
 
     // A folded line opens wherever it is clicked. An open one folds again when its name is clicked.
     func touch(_ wide: CGFloat) -> some View {
-        Color.clear.frame(width: row.form == .folded ? wide : side + Grid.gap, height: row.height).contentShape(Rectangle()).onTapGesture { if row.form != .list, row.id != .new { store.unfold(row.id) } }.transaction { $0.animation = nil }
+        Color.clear.frame(width: row.form == .folded ? wide : side + Grid.gap, height: row.height).contentShape(Rectangle()).onTapGesture { store.unfold(row.id) }.transaction { $0.animation = nil }
             .help(row.form == .folded && !beside && Ruler.width(row.name, Grid.text) > grid.naming ? row.name : "").accessibilityHidden(true)
     }
     // The rule of an open line draws itself from the edge of the sheet
     func rule(_ color: Color, _ on: Bool, _ wide: CGFloat) -> some View { Rectangle().fill(color).frame(width: wide, height: 2).scaleEffect(x: on ? 1 : 0, y: 1, anchor: .leading).opacity(on ? 1 : 0).accessibilityHidden(true) }
 
     @ViewBuilder func name(_ awake: Bool) -> some View {
-        let size = row.form == .head ? Grid.head : isOpen && !beside ? Grid.title : Grid.text
-        if naming, case .subject(let old, let term) = row.id, isOpen {
-            Field(prompt: "Name", text: old, width: side) { store.rename(old, in: term, to: $0) } done: { naming = false }.offset(y: Ruler.top(Grid.folded, on: row.base))
-        } else {
-            let soft = row.form == .folded && !awake && (beside || row.quiet)
-            Words(text: row.name, size: size, on: row.base, x: beside ? grid.name - grid.left : 0, width: beside || row.form == .head ? nil : isOpen ? side : grid.naming, rows: isOpen ? 3 : 1, leading: 22, tone: soft ? .soft : .ink).allowsHitTesting(false).animation(Motion.fade, value: awake)
-                .accessibilityLabel(row.spoken).accessibilityAddTraits(.isHeader)
-                .accessibilityActions { if goToPlanner { Button("Go to your planner") { withAnimation(Motion.flow) { store.cursor = .line(store.page == .home ? .years : store.page == .days ? .today : .span) } } } }
-        }
+        let soft = row.form == .folded && !awake && (beside || row.quiet)
+        Words(text: row.name, size: isOpen ? Grid.title : Grid.text, on: row.base, x: beside ? grid.name - grid.left : 0, width: beside ? nil : isOpen ? side : grid.naming, rows: isOpen ? 3 : 1, leading: 22, tone: soft ? .soft : .ink).allowsHitTesting(false).animation(Motion.fade, value: awake)
+            .accessibilityLabel(row.spoken).accessibilityAddTraits(.isHeader)
     }
 
     // Under the name of an open line: the rest of the date, or what can be done with the subject
     @ViewBuilder var under: some View {
         let first = row.base + Grid.step
         switch row.id {
-        case .subject(let name, let term) where !name.isEmpty:
-            HStack(spacing: 16) {
-                Button("Rename") { naming = true }.accessibilityLabel("Rename \(name)")
-                if store.count(of: name, in: term) == 0 { Button("Remove") { store.removeSubject(name, from: term) }.accessibilityLabel("Remove \(name)") }
-            }.font(.system(size: Grid.small)).buttonStyle(Quiet()).opacity(naming ? 0 : 1).offset(y: Ruler.top(Grid.small, on: first + CGFloat(Ruler.rows(row.name, Grid.title, side, most: 3) - 1) * 22 + 2))
         case .adding(let term):
             Field(prompt: "Its name, then Return", text: "", width: grid.right - grid.title) { store.addSubject($0, to: term) } done: { if store.unfolded == row.id { store.unfold(row.id) } }.offset(x: grid.title - grid.left, y: Ruler.top(Grid.folded, on: row.base))
         case .next(let id):
@@ -171,23 +161,8 @@ struct RowView: View {
             // Not every year has a summer, so it is offered only where one can follow
             let summer = id / 10 * 10 - 10 + 3
             if id % 10 == 1, Term.valid(summer), !store.terms.contains(where: { $0.id >= summer }) { Button("Summer instead") { store.unfold(.next(summer)) }.font(.system(size: Grid.small)).buttonStyle(Quiet()).offset(y: Ruler.top(Grid.small, on: first + 24)) }
-        default:
-            ForEach(Array(row.under.enumerated()), id: \.offset) { i, s in Words(text: s, size: Grid.small, on: first + CGFloat(i) * Grid.note, x: grid.name - grid.left, tone: .soft).accessibilityHidden(true) }.allowsHitTesting(false)
+        default: EmptyView()
         }
-    }
-
-    // Under new deadlines: what the sheet has already, and what was not taken for one
-    var more: some View {
-        VStack(alignment: .leading, spacing: 4) { ForEach(row.more, id: \.self) { Text($0).font(.system(size: Grid.small)).lineSpacing(Grid.note - Grid.small * Ruler.natural).lineLimit(Compositor.told).foregroundStyle(Color.soft) } }
-            .frame(width: grid.right - grid.title, alignment: .leading).fixedSize(horizontal: false, vertical: true).textSelection(.enabled).offset(x: grid.title - grid.left, y: Ruler.top(Grid.small, on: row.moreAt))
-    }
-    // A sentence among the deadlines
-    var says: some View {
-        HStack(spacing: 12) {
-            if case .day = row.id, !row.empty { Button(row.says) { store.unfold(.today) }.font(.system(size: Grid.small)).buttonStyle(Quiet()) }
-            else { Text(row.says).font(.system(size: row.empty ? Grid.title : Grid.small)).foregroundStyle(row.empty ? Color.ink : .soft) }
-            if row.id == .today, !row.empty { Button("Mark them all as done") { store.tickAll(store.late) }.font(.system(size: Grid.small)).buttonStyle(Quiet(strong: true)) }
-        }.fixedSize().offset(x: grid.title - grid.left, y: Ruler.top(row.empty ? Grid.title : Grid.small, on: row.saysAt))
     }
 }
 

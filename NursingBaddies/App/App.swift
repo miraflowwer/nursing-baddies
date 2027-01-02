@@ -11,7 +11,7 @@ struct Root: View {
             let grid = Grid(width: max(g.size.width, 400), height: g.size.height, lift: lift), typed = store.typed(store.heard), plan = store.plan(grid, typed, tall: tall)
             ZStack(alignment: .topLeading) {
                 Color.page
-                Group { Sheet(grid: grid, plan: plan, typed: typed, tall: $tall); Header(grid: grid, stops: plan.stops, lift: $lift) }.environment(\.under) { plan.place(at: $0) }.disabled(store.viewing != nil).accessibilityHidden(store.viewing != nil)
+                Group { Sheet(grid: grid, plan: plan, typed: typed, tall: $tall); Header(grid: grid, stops: plan.stops, lift: $lift) }.disabled(store.viewing != nil).accessibilityHidden(store.viewing != nil)
                 if let a = store.attachment(store.viewing) { Viewer(a: a, grid: grid).id(a.id).transition(.handover) }
             }
         }
@@ -77,7 +77,7 @@ struct GlanceLine: View {
     var body: some View {
         HStack(spacing: 0) {
             Button { store.tick(w) } label: { Tick(done: w.done, near: near).frame(width: Grid.hang, height: 28, alignment: .leading).contentShape(Rectangle()) }.buttonStyle(.plain).onHover { near = $0 }.help("Done").accessibilityLabel("Mark \(w.heading) as done")
-            Button { open(w) } label: { HStack(spacing: 0) { Text(w.heading).font(.system(size: Grid.folded)).lineLimit(1); Spacer(minLength: 12); Text(store.dated(w)).font(.system(size: Grid.small)).foregroundStyle(hover ? Color.ink : .soft).lineLimit(1).fixedSize() }.frame(height: 28).contentShape(Rectangle()) }.buttonStyle(.plain).help("Open")
+            Button { open(w) } label: { HStack(spacing: 0) { Text(w.heading).font(.system(size: Grid.folded)).lineLimit(1); Spacer(minLength: 12); if w.rank < 2, !w.done { Text(w.priority).font(.system(size: Grid.small)).foregroundStyle(Tint.high.text.color).padding(.horizontal, 8).frame(height: Columns.pill).background(Tint.high.fill.color, in: .capsule).fixedSize().padding(.trailing, 10) }; Text(store.dated(w)).font(.system(size: Grid.small)).foregroundStyle(hover ? Color.ink : .soft).lineLimit(1).fixedSize() }.frame(height: 28).contentShape(Rectangle()) }.buttonStyle(.plain).help("Open")
         }.onHover { hover = $0 }.animation(Motion.fade, value: hover)
     }
 }

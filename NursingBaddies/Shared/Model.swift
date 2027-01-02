@@ -219,8 +219,11 @@ struct Toast: Equatable { let id = UUID(); let text: String; var undo = true }
         var workKey: (UInt64, UInt64) = (.max, .max)
         var workByID: [UUID: Work] = [:]
     }
-    // The sheet lists the work by day or by subject, and one line of it is unfolded. Without a choice that is today.
-    var page = Page.days
+    // The planner lists the work by subject, as her sheet did, or by day, week and month
+    var page = Page.home
+    // The count she has chosen in the totals, and the band a new row is being written on
+    var sieve: Sieve?
+    var blank: Place?
     // The new deadline her words are about, what was understood last, what has to be asked, and what of the planner is to be deleted
     var spoken: UUID?
     var understoodLast = "" { didSet { if talk != nil, understoodLast != oldValue, !understoodLast.isEmpty, !undoing { said.append(history.count) } } }
@@ -397,19 +400,21 @@ struct Toast: Equatable { let id = UUID(); let text: String; var undo = true }
     // The line a deadline stands on: its own day, and Today once that has come. Starting it early does not move it.
     func home(_ w: Work) -> Place { w.done ? .done : isBound(w) ? .today : w.due.map { .day($0) } ?? .undated }
     func place(_ w: Work) -> Place { page == .home ? .subject(w.subject, w.term) : page == .days ? home(w) : w.due.map { .day($0) } ?? .undated }
-    // While new deadlines wait, their list is what is open
-    func isUnfolded(_ p: Place) -> Bool { p == unfolded || (unfolded == nil || unfolded == .early) && page == .days && p == .today && batch.isEmpty }
+    // Whether a deadline has a row on this page. Open work of a table always has one, finished work once its band is unfolded.
+    private func stands(_ w: Work) -> Bool {
+        switch page { case .home: w.term == semester && (!w.done || unfolded == place(w)); case .days: !w.done || w.doneOn == today && unfolded == .done; case .week, .month: unfolded == place(w) }
+    }
 
-    func show(_ p: Page) { settling = [:]; withAnimation(Motion.step) { page = p; unfolded = nil; open = nil; cursor = nil } }
-    // Opens a line where it stands. The second time folds it again.
-    func unfold(_ p: Place) { settling = [:]; withAnimation(Motion.step) { unfolded = isUnfolded(p) ? above(p) : usual(p); open = nil; cursor = nil } }
-    private func usual(_ p: Place) -> Place? { p == .today && batch.isEmpty || latest(in: shownYear).map { p == .semester($0) } == true ? nil : p }
+    func show(_ p: Page) { settling = [:]; withAnimation(Motion.step) { page = p; unfolded = nil; open = nil; cursor = nil; blank = nil } }
+    // Opens a line where it stands, or the finished work of a band. The second time folds it again.
+    func unfold(_ p: Place) { settling = [:]; withAnimation(Motion.step) { unfolded = p == unfolded ? above(p) : usual(p); open = nil; cursor = nil; blank = nil } }
+    private func usual(_ p: Place) -> Place? { latest(in: shownYear).map { p == .semester($0) } == true ? nil : p }
     // What stays open once this line is folded
     private func above(_ p: Place) -> Place? { switch p { case .subject(_, let t), .adding(let t): usual(.semester(t)); default: nil } }
     // Goes to where a deadline stands and opens it there. Work finished on other days stands under its subject.
     func approach(_ id: UUID) {
-        guard let w = work(id) else { return }; settling = [:]; if isNew(id) { return withAnimation(Motion.step) { open = id; cursor = .work(id) } }
-        withAnimation(Motion.step) { if page != .home, w.done, w.doneOn != today { page = .home }; if let d = w.due, page == .week || page == .month { shownDay = d }; unfolded = usual(place(w)); open = id; cursor = .work(id) }
+        guard let w = work(id) else { return }; settling = [:]; blank = nil; if let s = sifting, !s.takes(w) || w.done { sieve = nil }; if isNew(id) { return withAnimation(Motion.step) { open = id; cursor = .work(id) } }
+        withAnimation(Motion.step) { if page != .home, w.done, w.doneOn != today { page = .home }; if let d = w.due, page == .week || page == .month { shownDay = d }; if !stands(w) { unfolded = w.done || page != .home ? usual(place(w)) : usual(.semester(w.term)) }; open = id; cursor = .work(id) }
     }
     // One step back from wherever she is: the file, the open deadline, the microphone, the typed line, the unfolded line, the page. A list waits until she decides about it.
     func back() {
@@ -417,16 +422,18 @@ struct Toast: Equatable { let id = UUID(); let text: String; var undo = true }
         else if viewing != nil { withAnimation(Motion.fade) { viewing = nil } }
         else if open != nil { withAnimation(Motion.step) { open = nil } }
         else if talk != nil { endTalk() }
+        else if blank != nil { withAnimation(Motion.step) { blank = nil } }
         else if !draft.isEmpty { clear() }
+        else if sifting != nil, cursor == nil { sift(nil) }
         else if let p = unfolded { withAnimation(Motion.step) { unfolded = above(p); cursor = cursor == nil ? nil : .line(p) } }
         else if cursor != nil { withAnimation(Motion.flow) { cursor = nil } }
-        else if page != .days { show(.days) }
+        else if page != .home { show(.home) }
     }
     // After a change, a deadline that moved to another line is no longer open, and a line that went away is no longer unfolded
     private func tidy() {
-        if let id = open, !isNew(id) { if let w = settling[id] ?? work(id) { if !isUnfolded(place(w)) { open = nil } } else { open = nil } }
+        if let id = open, !isNew(id) { if let w = settling[id] ?? work(id) { if !stands(w) { open = nil } } else { open = nil } }
         if viewing != nil, attachment(viewing) == nil { viewing = nil }
-        if let p = unfolded, page != .home ? !written.contains(where: { p == .early ? isEarly($0) : place($0) == p }) : !stands(p) { unfolded = nil }
+        if let p = unfolded, page != .home ? !written.contains(where: { place($0) == p }) : !stands(p) { unfolded = nil }
     }
 
     private func stands(_ p: Place) -> Bool {
@@ -588,13 +595,12 @@ struct Toast: Equatable { let id = UUID(); let text: String; var undo = true }
     // A light tap in the trackpad says that another line is under the pointer
     func pass(over p: Place?) { if p != landing { withAnimation(Motion.fade) { landing = p }; NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now) } }
     func letGo() { carrying = nil; landing = nil; reach = nil; drift = 0 }
-    // Let go over a line: a day gives its date, Today and Start early mean now, a subject takes it over
+    // Let go over a band: a day gives its date, Today means now, a subject takes it over
     func land(_ w: Work) {
         defer { letGo() }
         guard carrying == w.id, let p = landing, p != place(w) else { return }
         switch p {
-        case .early where isEarly(w): break
-        case .today, .early: start(w)
+        case .today: start(w)
         case .day(let d): move(w.id, to: d)
         case .undated: move(w.id, to: nil)
         case .done: tick(w)
