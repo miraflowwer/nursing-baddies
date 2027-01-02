@@ -60,7 +60,7 @@ extension Store {
         return c
     }
     // Long gaps in her notes were new lines in the sheet
-    static func laid(_ note: String) -> String { Pattern.swap("[ \\t]{3,}", "\n", in: note.trimmingCharacters(in: .whitespacesAndNewlines)).raised }
+    static func laid(_ note: String) -> String { Pattern.swap("[ \\t]{3,}", "\n", in: note.trimmingCharacters(in: .whitespacesAndNewlines)) }
 
     // The totals and the names of the columns, which stand above every table
     func opening(_ c: inout Compositor, _ k: Columns.Kind) {
@@ -69,7 +69,8 @@ extension Store {
         r.height = t.whole == 0 ? Summary.bare : max(rows * Summary.row, Summary.ring) + Summary.around * 2; r.spoken = spoken(t); c.p.put(r); c.y += r.height
         var h = Row(id: .headings, form: .headings, name: "Columns"); h.kind = k; h.y = c.y; h.height = Columns.headings; h.base = 18; c.p.put(h); c.y += h.height
     }
-    func spoken(_ t: Totals) -> String { t.whole == 0 ? t.finished == 0 ? "Nothing written down yet" : "All \(t.finished) finished" : "\(t.whole) to do" }
+    func spoken(_ t: Totals) -> String { t.whole == 0 ? t.finished == 0 ? "Nothing written down yet" : over(t.finished) : "\(t.whole) to do" }
+    func over(_ n: Int) -> String { n == 1 ? "1 finished" : "All \(n) finished" }
     // One line of totals, for the pages that need their height
     func line(_ c: inout Compositor) { var r = Row(id: .totals, form: .line, name: "To do"); r.y = c.y; r.height = Columns.line + 4; r.base = 22; r.spoken = spoken(totals); c.p.put(r); c.y += r.height }
 }

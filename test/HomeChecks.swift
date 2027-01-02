@@ -29,7 +29,7 @@ func checkHome() {
     var paper = Work(title: "reflection paper", subject: "Ethics"); paper.term = 12; paper.due = t.adding(9); s.batch = [paper]
     for g in [wide, least, full] {
         let p = sheet(s, g), ethics = p.row(ethics12)!
-        says("a waiting paper is named in its line at \(Int(g.width))", ethics.detail, "Reflection paper, not added yet"); expect("and is put down once at \(Int(g.width))", p.lines[paper.id]?.on == .new && !ethics.quiet && Set(p.order).count == p.order.count && stacked(p) && inside(p) && apart(p))
+        says("a waiting paper is named in its line at \(Int(g.width))", ethics.detail, "reflection paper, not added yet"); expect("and is put down once at \(Int(g.width))", p.lines[paper.id]?.on == .new && !ethics.quiet && Set(p.order).count == p.order.count && stacked(p) && inside(p) && apart(p))
     }
     var talkOf = paper; talkOf.id = UUID(); talkOf.subject = funda.subject; talkOf.title = "a report with a name far too long for the column beside the titles of its subject"; s.batch = [paper, talkOf]
     says("a long name gives way to a number", sheet(s, least).row(.subject(funda.subject, 12))!.detail, "\(s.items.count { !$0.done && $0.term == 12 && $0.subject == funda.subject }) to do, one not added yet"); expect("and nothing meets", apart(sheet(s, least)))

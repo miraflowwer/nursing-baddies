@@ -12,7 +12,7 @@ func checkTable() {
     expect("each group of totals adds up to the whole", n.whole == 4 && n.finished == 1 && [n.types, n.priorities, n.statuses].allSatisfy { $0.reduce(0) { $0 + $1.n } == 4 })
     expect("in the order of her sheet, no type last", n.types.map(\.sieve.title) == ["Test", "Exam", "No type"] && n.priorities.map(\.sieve.name) == ["High", "Medium", "Low"] && n.statuses.map(\.sieve.name) == ["In Progress", "Not Started", "On Hold"])
     mixed.show(.days); expect("Days counts every semester", mixed.totals.whole == 5)
-    says("where it piles up", mixed.totals.says, "Five are due Sunday."); says("one late", store([made("L", -1), made("M")]).totals.says, "One is past its date."); says("nothing at all", store([]).spoken(store([]).totals), "Nothing written down yet"); says("everything done", store([made("E") { $0.status = "Passed" }]).spoken(store([made("E") { $0.status = "Passed" }]).totals), "All 1 finished")
+    says("where it piles up", mixed.totals.says, "Five are due Sunday."); says("one late", store([made("L", -1), made("M")]).totals.says, "One is past its date."); says("nothing at all", store([]).spoken(store([]).totals), "Nothing written down yet"); says("everything done", store([made("E") { $0.status = "Passed" }]).spoken(store([made("E") { $0.status = "Passed" }]).totals), "1 finished")
 
     // The filter
     let s = store(real.items), whole = sheet(s), few = s.items.count { !$0.done && $0.term == 12 && $0.priority == "High" }

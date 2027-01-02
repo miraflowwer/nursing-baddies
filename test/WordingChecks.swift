@@ -19,6 +19,10 @@ func checkWording() {
     var old = quiz; old.type = ""; old.time = ""; var new = old; new.due = today.adding(5); let list = store([old]); list.batch = [new]
     says("a changed line begins with a capital", String(list.cells(new, on: .new, .list).remark.prefix(1)), String(list.cells(new, on: .new, .list).remark.prefix(1)).uppercased())
 
+    let day = Place.day(quiz.due!), subject = Place.subject(quiz.subject, 12)
+    says("a note is shown as she wrote it in its column", s.cells(quiz, on: subject, .subject).note, "printed")
+    says("and under the description", s.cells(quiz, on: day, .day, roomy: false).under, "9:00 AM\nprinted")
+
     func finished(_ n: Int) -> String? {
         let s = store((0..<n).map { _ in var w = quiz; w.id = UUID(); w.status = "Finished"; w.doneOn = today; return w }); s.show(.home); return sheet(s).row(.semester(12))?.spoken
     }

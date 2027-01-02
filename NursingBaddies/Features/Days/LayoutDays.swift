@@ -36,5 +36,5 @@ extension Store {
     }
     private func away(_ d: Date) -> String { let n = days(d); return n == 0 ? "today" : n == 1 ? "tomorrow" : n == -1 ? "yesterday" : n > 0 ? "in \(n) days" : "\(-n) days ago" }
     // Late work that can go at once
-    private var piled: String { let n = sifting == nil ? late.count : 0; return n >= Store.pile ? "\(spelled(n).raised) are past their date." : "" }
+    private var piled: String { let n = sifting == nil ? late.count : 0; return n >= Store.pile ? "\(spelled(n).raised) are past their date" : "" }
 }
